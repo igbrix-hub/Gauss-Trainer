@@ -1,0 +1,1258 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Gauß-Verfahren Hilfen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: Reiter oben, darunter Aufgabenkarten mit stufenweisen Tipps; Matrizen im Messprotokoll-Stil */
+:root{
+  --bg:#F4F6F8; --surface:#FFFFFF; --ink:#1B2630; --mute:#5B6874; --line:#D6DDE4;
+  --accent:#1E4E79; --accent-ink:#FFFFFF; --tint:#E6EEF6;
+  --ok:#2A7048; --ok-ink:#FFFFFF; --ok-tint:#E4F2E9;
+  --warn:#A84A12; --warn-tint:#FBEBDD;
+  --head-bg:#16293B; --head-ink:#FFFFFF; --head-mute:#B9C8D6;
+  --font-text:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F161D; --surface:#17212B; --ink:#E4EAF0; --mute:#97A5B2; --line:#2B3947;
+    --accent:#7FB2E0; --accent-ink:#0F161D; --tint:#1D2D3D;
+    --ok:#6CC391; --ok-ink:#0F161D; --ok-tint:#173226;
+    --warn:#F0A06B; --warn-tint:#3A2616;
+    --head-bg:#0B1118; --head-ink:#E4EAF0; --head-mute:#97A5B2;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F161D; --surface:#17212B; --ink:#E4EAF0; --mute:#97A5B2; --line:#2B3947;
+  --accent:#7FB2E0; --accent-ink:#0F161D; --tint:#1D2D3D;
+  --ok:#6CC391; --ok-ink:#0F161D; --ok-tint:#173226;
+  --warn:#F0A06B; --warn-tint:#3A2616;
+  --head-bg:#0B1118; --head-ink:#E4EAF0; --head-mute:#97A5B2;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-text);font-size:17px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--head-bg);z-index:10}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--head-bg);color:var(--head-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:20px}
+header .in{max-width:780px;margin:0 auto}
+.kicker{margin:0 0 4px;font-family:var(--font-mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--head-mute)}
+header h1{margin:0;font-size:1.6rem;line-height:1.2;font-weight:700;text-wrap:balance}
+header p.sub{margin:8px 0 0;color:var(--head-mute);font-size:.95rem;max-width:60ch}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--surface);border-bottom:1px solid var(--line);z-index:5}
+.tabs{display:flex;gap:8px;padding-top:12px;padding-bottom:12px;overflow-x:auto;max-width:780px;margin:0 auto}
+.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--accent);font:inherit;font-size:.92rem;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+main{max-width:780px;margin:0 auto;padding-top:18px;padding-bottom:60px}
+.intro{color:var(--mute);font-size:.95rem;margin:0 0 16px;max-width:65ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 16px;min-width:0}
+.card h2{margin:0 0 6px;font-size:1.08rem;line-height:1.3;color:var(--accent);text-wrap:balance}
+.card .task{margin:0 0 10px}
+.ln{margin:6px 0;line-height:1.8;min-width:0}
+.step{border-radius:8px;padding:10px 14px 12px;margin:10px 0 0;background:var(--tint);animation:fade .25s ease}
+.step .label{font-family:var(--font-mono);font-size:.74rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.step.solution{background:var(--ok-tint)}
+.step.solution .label{color:var(--ok)}
+.step.fehler{background:var(--warn-tint)}
+.step.fehler .label{color:var(--warn)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:.92rem;font-weight:600;padding:9px 15px;border-radius:8px;cursor:pointer}
+.btn.sol{background:var(--ok);color:var(--ok-ink)}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.hint{font-size:.85rem;color:var(--mute);margin:10px 0 0}
+.grund{border-style:dashed}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;margin:0 0 22px}
+.hero .tag{display:inline-block;font-family:var(--font-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;font-weight:500;color:var(--accent);background:var(--tint);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.hero h2{margin:10px 0 8px;font-size:1.7rem;line-height:1.2;color:var(--ink);text-wrap:balance}
+.hero p{margin:0 0 14px;color:var(--mute);max-width:46ch}
+.hero .btns{margin-top:0}
+.hero svg{width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;display:block}
+.hero .m-c{fill:var(--mute);font:500 15px var(--font-mono);text-anchor:middle}
+.hero .m-s{fill:var(--accent);font:700 17px var(--font-mono);text-anchor:middle}
+.hero .m-z{fill:var(--warn);font:600 15px var(--font-mono);text-anchor:middle}
+.hero .m-b{stroke:var(--ink);stroke-width:2;fill:none}
+.hero .m-d{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:4 3;fill:none}
+.hero .m-w{fill:var(--warn-tint)}
+.hero .m-a{stroke:var(--accent);stroke-width:2;fill:none}
+.hero .m-l{fill:var(--accent);font:600 13px var(--font-text);text-anchor:middle}
+h3.sec{margin:0 0 4px;font-size:1.25rem;color:var(--ink)}
+.sec-sub{margin:0 0 12px;color:var(--mute);font-size:.9rem}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px;margin:0 0 24px}
+.tc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;display:flex;flex-direction:column;cursor:pointer;box-shadow:0 3px 0 var(--line);animation:fade .25s ease}
+.tc .no{font-family:var(--font-mono);font-weight:700;font-size:1.3rem;color:var(--accent);line-height:1}
+.tc h4{margin:6px 0 6px;font-size:1.02rem;line-height:1.3;color:var(--ink);text-wrap:balance}
+.tc p{margin:0 0 10px;color:var(--mute);font-size:.9rem;line-height:1.5}
+.tc ul{margin:0 0 10px;padding-left:1.1em;font-size:.88rem;line-height:1.5}
+.tc li{margin:2px 0}
+.tc.back{background:var(--tint);box-shadow:0 3px 0 var(--accent)}
+.tc .row{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.tc .lk{all:unset;cursor:pointer;font-size:.88rem;font-weight:600;color:var(--accent)}
+.tc .lk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.how{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:14px 18px;margin:0 0 16px}
+.how h3{margin:0 0 6px;font-size:1.15rem;color:var(--ink)}
+.how ul{margin:0;padding-left:1.2em}
+.how li{margin:5px 0;font-size:.95rem}
+@media (max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}.hero h2{font-size:1.45rem}}
+details.fmt{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:0 0 16px;font-size:.92rem}
+details.fmt summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details.fmt ul{margin:8px 0 2px;padding-left:1.2em}
+details.fmt li{margin:4px 0}
+.sys2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.sys2 .eqs{font-size:.8rem;padding:6px 8px;margin:4px 0 0}
+.sys2 .eqs span:first-child{min-width:0}
+.sys2 .eqs div{gap:0}
+.card.closed{padding-top:0;padding-bottom:0}
+.card h2.acc{margin:0}
+.acc-b{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:14px 0;cursor:pointer;font-size:1.08rem;line-height:1.3;font-weight:700;color:var(--accent)}
+.acc-b .chev{flex:none;transition:transform .2s}
+.acc-b[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.acc-b[aria-expanded="true"]{padding-top:0}
+.acc-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.15;font-size:.92em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em}
+.fr>span:last-child{padding:0 .2em}
+.eqs{font-family:var(--font-mono);font-size:.88rem;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto}
+.eqs div{display:flex;gap:10px;white-space:nowrap;line-height:1.8}
+.eqs span:first-child{color:var(--mute);min-width:5ch}
+.mxw{overflow-x:auto;margin:8px 0;max-width:100%}
+.elim{display:flex;align-items:flex-start;width:max-content;padding:2px 0}
+.el-eq{font-family:var(--font-mono);font-size:.8rem;white-space:pre}
+.el-eq div{height:38px;line-height:38px;padding-right:4px}
+.el-svg{flex:none;color:var(--accent);overflow:visible}
+.el-p{fill:none;stroke:currentColor;stroke-width:1.6}
+.el-t{fill:currentColor;font:500 12px var(--font-mono)}
+.el-plus{fill:currentColor;font:600 18px var(--font-text)}
+.mx{border-collapse:collapse;font-family:var(--font-mono);font-size:.95rem}
+.mx td{padding:3px 9px;text-align:right;white-space:nowrap}
+.mx td.fd{border-left:2px solid var(--ink)}
+.mx td.rhs{border-left:1px dashed var(--mute);border-right:2px solid var(--ink)}
+.mx td.op{border:0;text-align:left;color:var(--mute);font-family:var(--font-text);font-size:.88rem;padding-left:10px}
+.mx td.vn{color:var(--mute);font-size:.8rem;text-align:right;border-left:0}
+.mx td.zl{border:0;color:var(--ink);font-size:.9rem;text-align:left;padding:3px 6px 3px 0}
+.tbl{border-collapse:collapse;font-size:.92rem;margin:8px 0}
+.tbl th,.tbl td{border:1px solid var(--line);padding:4px 10px;text-align:right}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{background:var(--bg);font-weight:600}
+.tr-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.tr-row .lab{color:var(--mute);font-size:.9rem;min-width:7.5em}
+select,input[type="text"]{font:inherit;font-size:.95rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input[type="text"]{width:5.2em;font-family:var(--font-mono);text-align:right}
+.pill{display:inline-block;font-size:.85rem;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--tint);color:var(--accent)}
+.pill.ok{background:var(--ok-tint);color:var(--ok)}
+.pill.warn{background:var(--warn-tint);color:var(--warn)}
+.inbox{margin:10px 0 0;padding:10px 14px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.inbox .lab{font-family:var(--font-mono);font-size:.74rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.inrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0}
+.inrow label{font-size:.95rem}
+.inbox input.fin{width:7.5em;text-align:left;font-family:var(--font-text)}
+.inbox input.fin.wide{width:100%;max-width:24em}
+.fhint{font-size:.82rem;color:var(--mute);margin:2px 0 0}
+.chk{font-size:.9rem;font-weight:600}
+.chk.ok{color:var(--ok)}
+.chk.bad,.chk.fmt,.chk.empty{color:var(--warn)}
+.chk.fmt,.chk.empty{font-weight:500}
+.chksum{font-weight:600;font-size:.95rem;align-self:center}
+.chksum.ok{color:var(--ok)}
+.chksum.part{color:var(--warn)}
+.inbox input.fin.is-ok,.inbox select.is-ok{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
+.inbox input.fin.is-bad,.inbox select.is-bad{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.mine{color:var(--mute);font-size:.92rem;border-bottom:1px dashed var(--line);padding-bottom:6px;margin-bottom:6px}
+.nb{white-space:nowrap}
+.rc{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:.6em;font-family:var(--font-mono);font-size:.9rem;line-height:1.7;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;white-space:nowrap;max-width:100%;overflow-x:auto}
+.rc span:nth-child(odd){text-align:right;color:var(--mute)}
+@media (max-width:400px){.mx td{padding:3px 6px}.mx td.op{padding-left:6px;font-size:.8rem}}
+.mx.gg td.c0{color:var(--accent)}
+.mx.gg td.c1{color:var(--ok)}
+.mx.gg td.c2{color:var(--warn)}
+.mx.gg td.z0{background:var(--tint);border-radius:4px}
+.mx.gg td.st{background:var(--tint);color:var(--accent);font-weight:700;border-radius:4px}
+.mx.gg td.zb{background:var(--warn-tint);color:var(--warn);border-radius:4px}
+.mx.gg td.dg{box-shadow:inset 0 -2px 0 var(--accent)}
+.mx.gg td.dz{outline:2px dashed var(--warn);outline-offset:-2px;border-radius:4px}
+.mx.gg td.bad{background:var(--warn-tint);color:var(--warn);font-weight:700;border-radius:4px}
+.leg{display:block;font-size:.82rem;color:var(--mute);margin:-2px 0 8px}
+.leg .k{display:inline-block;min-width:1.5em;text-align:center;border-radius:4px;font-family:var(--font-mono);font-weight:700;padding:0 4px}
+.leg .k.st{background:var(--tint);color:var(--accent)}
+.leg .k.dz{outline:2px dashed var(--warn);outline-offset:-2px;color:var(--warn)}
+.leg .k.bad{background:var(--warn-tint);color:var(--warn);outline:1px solid var(--warn)}
+.leg .k.z0{background:var(--warn-tint);color:var(--warn)}
+.mx.gg td.hd{font-size:.8rem;font-weight:600;border:0}
+.mx.gg td.hd:last-child{color:var(--mute)}
+.hist{margin:8px 0 0;padding-left:1.4em;font-family:var(--font-mono);font-size:.9rem;color:var(--mute)}
+.edit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:360px;margin:10px 0}
+.edit input{width:100%}
+details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:.92rem}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.step{animation:none}}
+</style>
+
+<header>
+  <div class="wrap"><div class="in">
+    <p class="kicker">FOS 11 Technik · Lernbereich 4</p>
+    <h1>Gauß-Verfahren</h1>
+    <p class="sub">Lineare Gleichungssysteme systematisch lösen. Öffnen Sie nur so viele Tipps, wie Sie brauchen. Jeder Tipp ist ein Denkanstoß, keine Lösung.</p>
+  </div></div>
+</header>
+<nav><div class="wrap"><div class="tabs" id="tabs" role="tablist"></div></div></nav>
+<main class="wrap" id="app"></main>
+
+<script>
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const RN=['(I)','(II)','(III)'];
+const rn=i=>RN[i];
+const mat=(rows,notes,labels)=>{
+  const LB=labels||RN;
+  let h='<div class="mxw"><table class="mx">';
+  rows.forEach((r,i)=>{
+    h+='<tr>'+(LB[i]?`<td class="zl">${LB[i]}</td>`:'')+r.map((c,j)=>`<td class="${j===0?'fd ':''}${j===r.length-1?'rhs':''}">${c}</td>`).join('')+(notes&&notes[i]?`<td class="op">${notes[i]}</td>`:'')+'</tr>';
+  });
+  return h+'</table></div>';
+};
+const gg=(sys)=>{
+  const V=['x','y','z'],mn=c=>c<0?'−'+(-c):''+c;
+  const term=(c,j)=>(j===0?(c<0?'−':''):(c<0?'− ':'+ '))+Math.abs(c)+V[j];
+  let a='<div class="mxw"><table class="mx gg">';
+  sys.forEach((r,i)=>{a+='<tr><td class="zl">'+RN[i]+'</td>'+r.slice(0,3).map((c,j)=>`<td class="c${j}${c===0?' z0':''}">${term(c,j)}</td>`).join('')+`<td>= ${mn(r[3])}</td></tr>`});
+  a+='</table></div>';
+  let b='<div class="mxw"><table class="mx gg"><tr><td></td>'+V.map((v,j)=>`<td class="c${j} hd">${v}</td>`).join('')+'<td class="hd">rechts</td></tr>';
+  sys.forEach((r,i)=>{b+='<tr><td class="zl">'+RN[i]+'</td>'+r.map((c,j)=>`<td class="${j<3?'c'+j:''}${c===0&&j<3?' z0':''}${j===0?' fd':''}${j===3?' rhs':''}">${mn(c)}</td>`).join('')+'</tr>'});
+  return[a,b+'</table></div>'];
+};
+const hm=(rows,o)=>{
+  o=o||{};const n=rows[0].length-1;
+  let h='<div class="mxw"><table class="mx gg">';
+  rows.forEach((r,i)=>{
+    const co=r.slice(0,n),st=co.findIndex(v=>v!=='0'),nul=st<0;
+    h+='<tr><td class="zl">'+RN[i]+'</td>'+r.map((v,j)=>{
+      let c=[];
+      if(j<n){
+        if(j===st)c.push('st');
+        else if(v==='0'&&(nul||j<st))c.push('zb');
+        if(o.diag&&i===j&&!c.includes('st'))c.push('dg');
+        if(o.dz&&i===j&&v==='0')c.push('dz');
+        if(o.diag&&i===j&&c.includes('st'))c.push('dg');
+      }else{
+        if(nul&&v!=='0')c.push('bad');
+        c.push('rhs');
+      }
+      if(j===0)c.push('fd');
+      return '<td class="'+c.join(' ')+'">'+v+'</td>';
+    }).join('')+'</tr>';
+  });
+  return h+'</table></div>';
+};
+const S3=['genau eine Lösung','keine Lösung','unendlich viele Lösungen'];
+const rc=(a,b)=>`<div class="rc"><span>${a[0]}</span><span>${a[1]}</span><span>${b[0]}</span><span>${b[1]}</span></div>`;
+const eqs=a=>'<div class="eqs">'+a.map(([l,t])=>`<div><span>${l}</span><span>${t}</span></div>`).join('')+'</div>';
+
+/* Umformungs-Diagramm wie auf dem Arbeitsblatt: Faktor-Label, Klammerlinie, Pfeil mit „+“ in die Zielzeile */
+let elimUid=0;
+const elim=(rows,links)=>{
+  const H=38,CW=7.2,u=++elimUid;
+  let x=8,body='';
+  links.forEach(l=>{
+    const lab='| · '+l.f,lw=lab.length*CW;
+    const ys=l.from*H+H/2,yt=l.to*H+H/2;
+    const xe=x+lw+4,xv=xe+12;
+    body+=`<text class="el-t" x="${x}" y="${ys+5}">${lab}</text>`
+      +`<path class="el-p" d="M${xe} ${ys} H${xv} V${yt} H4" marker-end="url(#ah${u})"/>`
+      +`<text class="el-plus" x="${xv-20}" y="${yt-6}">+</text>`;
+    x=xv+16;
+  });
+  const W=x,Ht=rows.length*H;
+  return '<div class="mxw"><div class="elim"><div class="el-eq">'+rows.map(r=>`<div>${r}</div>`).join('')+'</div>'
+    +`<svg class="el-svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}" aria-hidden="true"><defs><marker id="ah${u}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>${body}</svg></div></div>`;
+};
+
+/* ---------- Überprüfung der Eingaben ---------- */
+const NUM='(?:\\d+(?:\\.\\d*)?|\\.\\d+)';
+const NUMRE=new RegExp('^[-+]?'+NUM+'(?:/[-+]?'+NUM+')?$');
+function parseNum(str){
+  str=String(str).trim();
+  if(!NUMRE.test(str))return null;
+  if(str.indexOf('/')>-1){const a=str.split('/'),x=parseFloat(a[0]),y=parseFloat(a[1]);return(isFinite(x)&&isFinite(y)&&y!==0)?x/y:null}
+  const v=parseFloat(str);return isFinite(v)?v:null;
+}
+const baseNorm=t=>t.toLowerCase().replace(/[−–—]/g,'-').replace(/\s+/g,'');
+function polyParse(raw){
+  let t=baseNorm(raw).replace(/[·*⋅]/g,'').replace(/²/g,'^2');
+  t=t.replace(/^[a-z]\(x\)=/,'').replace(/^[a-z]=/,'').replace(/[(){}]/g,'').replace(/,/g,'.');
+  if(!t)return null;
+  const co={};
+  const terms=t.replace(/-/g,'+-').split('+').filter(Boolean);
+  for(const term of terms){
+    let sign=1,b=term;if(b[0]==='-'){sign=-1;b=b.slice(1)}
+    let pw=0;const m=b.match(/x(?:\^(\d+))?/);
+    if(m){
+      pw=m[1]?+m[1]:1;
+      const after=b.slice(m.index+m[0].length);
+      if(!m[1]&&/^\d/.test(after))return null;
+      b=b.replace(m[0],'');
+    }
+    if(b===''){if(!m)return null;b='1'}else if(b[0]==='/')b='1'+b;
+    const v=parseNum(b);if(v===null)return null;
+    co[pw]=(co[pw]||0)+sign*v;
+  }
+  return co;
+}
+function tupleParse(raw,n){
+  let t=baseNorm(raw).replace(/[a-z]+=/g,'').replace(/[(){}\[\]]/g,'');
+  const parts=(/[;|]/.test(t)?t.split(/[;|]/):t.split(',')).filter(x=>x!=='');
+  if(parts.length!==n)return null;
+  const v=parts.map(x=>parseNum(x.replace(',','.')));
+  return v.some(x=>x===null)?null:v;
+}
+function linParse(str){
+  if(!str)return null;
+  const terms=str.replace(/-/g,'+-').split('+').filter(Boolean);
+  const o={c:0,v:{}};
+  for(const term of terms){
+    let sign=1,b=term;if(b[0]==='-'){sign=-1;b=b.slice(1)}
+    const letters=b.match(/[a-z]/g)||[];
+    if(letters.length>1)return null;
+    const letter=letters[0]||null;
+    if(letter){
+      const i=b.indexOf(letter);
+      if(/^\d/.test(b.slice(i+1)))return null;
+      b=b.replace(letter,'');
+    }
+    if(b===''){if(!letter)return null;b='1'}else if(b[0]==='/')b='1'+b;
+    const v=parseNum(b);if(v===null)return null;
+    if(letter)o.v[letter]=(o.v[letter]||0)+sign*v;else o.c+=sign*v;
+  }
+  return o;
+}
+function paramParse(raw,n){
+  let t=baseNorm(raw).replace(/[·*⋅]/g,'').replace(/^l=/,'');
+  t=t.replace(/\((-?[\d.,]+\/[\d.,]+)\)/g,'$1');
+  const i0=t.indexOf('('),i1=t.lastIndexOf(')');
+  if(i0<0||i1<i0)return null;
+  const inner=t.slice(i0+1,i1);
+  if(/[()]/.test(inner))return{err:1};
+  const parts=inner.split(/[;|]/).filter(x=>x!=='');
+  if(parts.length!==n)return null;
+  const comps=parts.map(p=>linParse(p.replace(/,/g,'.')));
+  return comps.some(c=>!c)?null:comps;
+}
+const rowsOk=(sys,pt)=>sys.every(row=>Math.abs(row.slice(0,pt.length).reduce((s,x,j)=>s+x*pt[j],0)-row[pt.length])<1e-7);
+const NONE_RE=/^(\{\}|\{∅\}|∅|leer|leeremenge|keine|keinelösung|keinelösungen|nichtlösbar)$/;
+function checkField(f,raw){
+  raw=String(raw||'').trim();
+  const a=f.ans;
+  if(!raw||!a)return{st:'empty'};
+  if(a.type==='sel')return{st:raw===a.val?'ok':'bad'};
+  if(a.type==='num'){
+    let t=baseNorm(raw);
+    (a.units||[]).forEach(u=>{if(t.endsWith(u))t=t.slice(0,-u.length)});
+    const v=parseNum(t.replace(',','.'));
+    if(v===null)return{st:'fmt',msg:'Bitte eine Zahl eingeben.'};
+    return{st:Math.abs(v-a.val)<1e-9?'ok':'bad'};
+  }
+  if(a.type==='none'){
+    const t=baseNorm(raw).replace(/^l=/,'');
+    return{st:NONE_RE.test(t)?'ok':'bad'};
+  }
+  if(a.type==='tuple'){
+    const v=tupleParse(raw,a.vals.length);
+    if(!v)return{st:'fmt',msg:'Nicht lesbar. Siehe „So übst du“ auf der Startseite.'};
+    const tol=a.approx?0.011:1e-9;
+    return{st:v.every((x,i)=>Math.abs(x-a.vals[i])<tol)?'ok':'bad'};
+  }
+  if(a.type==='solves'){
+    const n=a.sys[0].length-1;
+    const v=tupleParse(raw,n);
+    if(!v)return{st:'fmt',msg:'Nicht lesbar. Siehe „So übst du“ auf der Startseite.'};
+    return{st:rowsOk(a.sys,v)?'ok':'bad'};
+  }
+  if(a.type==='param'){
+    const n=a.sys[0].length-1;
+    const comps=paramParse(raw,n);
+    if(comps===null)return{st:'fmt',msg:'Nicht lesbar. Siehe „So übst du“ auf der Startseite.'};
+    if(comps.err)return{st:'fmt',msg:'Bitte ohne Klammern innerhalb der Einträge schreiben.'};
+    const letters=new Set();comps.forEach(c=>Object.keys(c.v).forEach(l=>letters.add(l)));
+    if(letters.size!==1)return{st:'bad'};
+    const L=[...letters][0];
+    if(comps.every(c=>Math.abs(c.v[L]||0)<1e-12))return{st:'bad'};
+    const ok=[0,1,2].every(p=>rowsOk(a.sys,comps.map(c=>c.c+(c.v[L]||0)*p)));
+    return{st:ok?'ok':'bad'};
+  }
+  if(a.type==='aset'){
+    let t=baseNorm(raw).replace(/^[a-z]=/,'').replace(/±(-?\d+(?:[.,]\d+)?)/g,(m,x)=>x+';-'+x);
+    if(NONE_RE.test(t)||/^(nie|kein|keinwert|keinea|-|–)$/.test(t)){
+      return{st:(a.vals.length===0&&!a.excl)?'ok':'bad'};
+    }
+    const nums=(t.match(/-?\d+(?:[.,]\d+)?(?:\/\d+)?/g)||[]).map(x=>parseNum(x.replace(',','.')));
+    if(!nums.length||nums.some(x=>x===null))return{st:'fmt',msg:'Nicht lesbar. Siehe „So übst du“ auf der Startseite.'};
+    const excl=/≠|!=|<>|außer|ungleich|\\|∉|sonst|alleanderen/.test(t);
+    const A=[...new Set(nums.map(x=>Math.round(x*1e6)/1e6))].sort((x,y)=>x-y);
+    const B=[...a.vals].sort((x,y)=>x-y);
+    const same=A.length===B.length&&A.every((x,i)=>Math.abs(x-B[i])<1e-6);
+    return{st:(same&&excl===!!a.excl)?'ok':'bad'};
+  }
+  if(a.type==='poly'){
+    const co=polyParse(raw);
+    if(!co)return{st:'fmt',msg:'Nicht lesbar. Siehe „So übst du“ auf der Startseite.'};
+    const keys=new Set(Object.keys(co).concat(Object.keys(a.coef)));
+    let ok=true;keys.forEach(k=>{if(Math.abs((co[k]||0)-(a.coef[k]||0))>1e-9)ok=false});
+    return{st:ok?'ok':'bad'};
+  }
+  return{st:'empty'};
+}
+
+const DATA={
+einstieg:{
+  intro:'Ausgangspunkt ist ein Problem mit drei Unbekannten. Zuerst überlegen Sie, wie man so etwas systematisch löst, dann folgt das Verfahren im nächsten Reiter.',
+  cards:[
+  {title:'Problem: Parabel durch drei Punkte',
+   task:'Eine Parabel verläuft durch die Punkte P₁(1 | 1), P₂(2 | 8) und P₃(−3 | −7). Bestimmen Sie den Funktionsterm f(x) = ax² + bx + c. Entwickeln Sie ein Verfahren, das auch bei mehr Unbekannten noch funktioniert.',
+   tips:[
+    'Wie viele Unbekannte hat der Ansatz f(x) = ax² + bx + c? Wie viele Informationen über die Parabel brauchen Sie dafür?',
+    'Jeder Punkt liefert eine Gleichung: Setzen Sie x- und y-Wert von P₁ in den Ansatz ein. Was erhalten Sie für P₂ und P₃? Achten Sie bei P₃ auf (−3)².',
+    'Sie haben nun drei Gleichungen mit drei Unbekannten. Überlegen Sie, wie aufwendig das Einsetzungsverfahren hier wäre. Bearbeiten Sie dann zuerst das kleinere System auf der nächsten Karte.'],
+   solution:['Die drei Gleichungen lauten:'
+     +eqs([['(I)','a + b + c = 1 (P₁)'],['(II)','4a + 2b + c = 8 (P₂)'],['(III)','9a − 3b + c = −7 (P₃)']]),
+     'Ergebnis: f(x) = x² + 4x − 4. Den Rechenweg erarbeiten Sie im Reiter „Gauß-Verfahren“.']},
+  {title:'Warm-up mit zwei Unbekannten',
+   task:'Lösen Sie das System so, dass in Gleichung (II) die Unbekannte x verschwindet:'
+     +eqs([['(I)','2x + 3y = 12'],['(II)','4x − y = 10']]),
+   tips:[
+    'Mit welcher Zahl muss man (I) multiplizieren, damit beim Addieren zu (II) die x-Terme wegfallen? Der x-Koeffizient ist in (I) gleich 2, in (II) gleich 4.',
+    'Die Umformung wird so dargestellt: (I) wird mit einem Faktor multipliziert und zu (II) addiert. Setzen Sie den Faktor ein und rechnen Sie die neue Gleichung (II) aus. Was passiert mit dem y-Koeffizienten und mit der rechten Seite?'
+      +elim(['(I)   2x + 3y = 12','(II)  4x − 1y = 10'],[{from:0,to:1,f:'( ? )'}]),
+    'Sie erhalten eine Gleichung mit nur einer Unbekannten. Lösen Sie diese und setzen Sie das Ergebnis in (I) ein.'],
+   solution:['(I) wird mit (−2) multipliziert und zu (II) addiert:'
+      +elim(['(I)   2x + 3y = 12','(II)  4x − 1y = 10'],[{from:0,to:1,f:'(−2)'}]),
+     'Ergebnis der Umformung:'+eqs([['(I)','2x + 3y = 12'],['(II)','0x − 7y = −14']]),
+     'Aus (II): y = 2. Einsetzen in (I): 2x + 6 = 12, also x = 3. Lösung: (3 | 2).']},
+  {title:'Welche Umformungen sind erlaubt?',
+   task:'(3 | 2) ist die Lösung des Warm-ups. Bei welchen Umformungen bleibt (3 | 2) eine Lösung?'
+     +'<div class="ln">a) (I) und (II) vertauschen<br>b) (I) mit 5 multiplizieren<br>c) (I) mit 0 multiplizieren<br>d) (II) ersetzen durch (II) + 3·(I)<br>e) in (I) nur auf der linken Seite 7 addieren</div>',
+   tips:[
+    'Setzen Sie (3 | 2) in die neue Gleichung ein. Stimmt sie noch?',
+    'Bei c) entsteht 0 = 0. Welche Information ist damit verloren gegangen? Lässt sich die Ausgangsgleichung zurückgewinnen?',
+    'Bei d) rechnen Sie auf beiden Seiten dasselbe dazu: (I) wird mit 3 multipliziert und zu (II) addiert. Warum verändert das die Lösung nicht?'
+      +elim(['(I)   2x + 3y = 12','(II)  4x − 1y = 10'],[{from:0,to:1,f:'3'}])],
+   solution:['<b>a)</b> ja, die Reihenfolge der Gleichungen spielt keine Rolle.',
+     '<b>b)</b> ja: 10x + 15y = 60 ergibt 30 + 30 = 60.',
+     '<b>c)</b> nein: 0 = 0 gilt für jedes Zahlenpaar, die Lösungsmenge würde größer.',
+     '<b>d)</b> ja: 10x + 8y = 46 ergibt 30 + 16 = 46.',
+     '<b>e)</b> nein: 6 + 6 + 7 = 19 ≠ 12, die Gleichung stimmt nicht mehr.',
+     'Erlaubt sind also: Gleichungen vertauschen, eine Gleichung mit einer Zahl k ≠ 0 multiplizieren, das Vielfache einer anderen Gleichung addieren.']}
+  ]},
+gauss:{
+  intro:'<b>Aufgabe 2 a)</b> Übertragen Sie das Gleichungssystem in die Matrixschreibweise und bestimmen Sie die Lösungsmenge L.'+eqs([['(I)','1x + 2y + 1z = 240'],['(II)','2x + 1y + 2z = 300'],['(III)','1x + 3y + 2z = 330']])+'Rechnen Sie systematisch mit dem Gauß-Verfahren.',
+  cards:[
+  {title:'Kurzschreibweise',
+   task:'Schreiben Sie das Gleichungssystem ohne Variablen als erweiterte Koeffizientenmatrix.',
+   tips:[
+    'Jede Gleichung wird eine Zeile, jede Unbekannte eine Spalte (x, y, z). Die rechte Seite kommt hinter einen senkrechten Strich.',
+    'Welche Zahlen stehen in Zeile (II)? Wenn vor einer Variable keine Zahl steht, ist der Koeffizient 1.'],
+   solution:[mat([['1','2','1','240'],['2','1','2','300'],['1','3','2','330']])]},
+  {title:'Erste Spalte: Nullen erzeugen',
+   task:'Erzeugen Sie mit erlaubten Zeilenumformungen unterhalb der ersten Spalte Nullen. Notieren Sie jede Umformung, zum Beispiel als (II) → (II) − 5·(I).',
+   tips:[
+    'In Spalte 1 stehen 1, 2 und 1. (I) hat vorne eine 1 und ist damit die Stufenzeile.',
+    'Welches Vielfache von (I) müssen Sie von (II) abziehen, damit dort 0 steht? Und von (III)?',
+    'Rechnen Sie jede Zahl der Zeile aus, auch hinter dem Strich. Beispiel für (II):'+rc(['','(2 | 1 | 2 | 300)'],['− 2 ·','(1 | 2 | 1 | 240)'])],
+   solution:['Ausgangsmatrix:',mat([['1','2','1','240'],['2','1','2','300'],['1','3','2','330']]),
+     '(II) → (II) − 2·(I) und (III) → (III) − (I):',mat([['1','2','1','240'],['0','−3','0','−180'],['0','1','1','90']],['','− 2·(I)','− (I)'])]},
+  {title:'Zweite Spalte: Stufenform',
+   task:'Erzeugen Sie in Spalte 2 unterhalb der zweiten Stufe eine 0. Vereinfachen Sie vorher, wenn möglich.',
+   tips:[
+    'Zeile (II) enthält vor dem Strich nur die Zahl −3. Sie lässt sich durch −3 teilen. Das ist eine erlaubte Umformung (Multiplikation mit −'+fr(1,3)+'). Was erhalten Sie?',
+    'Jetzt steht in (II) eine 1 in Spalte 2. Welche Umformung bringt in (III) in Spalte 2 eine 0?',
+    'Rechnen Sie (III) → (III) − (II) aus:'+rc(['','(0 | 1 | 1 | 90)'],['−','(0 | 1 | 0 | 60)'])],
+   solution:['Matrix nach dem ersten Schritt:',mat([['1','2','1','240'],['0','−3','0','−180'],['0','1','1','90']]),
+     '(II) → −'+fr(1,3)+'·(II):',mat([['1','2','1','240'],['0','1','0','60'],['0','1','1','90']],['','· (−⅓)','']),
+     '(III) → (III) − (II):',mat([['1','2','1','240'],['0','1','0','60'],['0','0','1','30']],['','','− (II)']),
+     'Das ist die Stufenform.']},
+  {title:'Rückwärts einsetzen und Probe',
+   task:'Lesen Sie z, y und x aus der Stufenform ab, geben Sie die Lösungsmenge L an und prüfen Sie mit den drei ursprünglichen Gleichungen.',
+   tips:[
+    'Die letzte Zeile bedeutet 1z = 30.',
+    'Setzen Sie z in die zweite Zeile ein. Dort steht 1y = 60.',
+    'Setzen Sie y und z in die erste Zeile ein: x + 2y + z = 240. Prüfen Sie mit den ursprünglichen Gleichungen, nicht mit den umgeformten.'],
+   solution:['Von unten nach oben einsetzen:',
+     eqs([['(III)','z = 30'],['(II)','y = 60'],['(I)','x + 2·60 + 30 = 240'],['','x = 90']]),
+     'L = {(90; 60; 30)}',
+     'Probe in den ursprünglichen Gleichungen:',
+     eqs([['(I)','90 + 120 + 30 = 240 ✓'],['(II)','180 + 60 + 60 = 300 ✓'],['(III)','90 + 180 + 60 = 330 ✓']]),
+     'Im Praktikumsbeispiel (x = Meister, y = Geselle, z = Azubi) kostet die Stunde also 90 €, 60 € und 30 €.']},
+  {title:'Ihr Rezept',
+   task:'Beschreiben Sie in eigenen Worten, wie man bei einem System mit drei Gleichungen und drei Unbekannten vorgeht. Was tun Sie, wenn dort, wo eine Stufe entstehen soll, eine 0 steht?',
+   tips:[
+    'Gehen Sie Spalte für Spalte von links nach rechts vor. Was ist in Spalte 1 das Ziel, was in Spalte 2?',
+    'Wenn die Zahl, die Sie zum Eliminieren brauchen, 0 ist: Welche erlaubte Umformung bringt eine andere Zahl an diese Stelle?',
+    'Warum rechnet man am Ende von unten nach oben?'],
+   solution:['1. Erweiterte Koeffizientenmatrix aufstellen.',
+     '2. Spalte 1: Steht oben links eine 0, Zeilen tauschen. Dann unter der Stufe Nullen erzeugen (z. B. (III) → (III) − k·(I)).',
+     '3. Spalte 2: Dasselbe mit Zeile (II) als Stufenzeile. So entsteht die Stufenform.',
+     '4. Letzte Zeile lesen, dann von unten nach oben einsetzen. Zum Schluss die Probe in den Ausgangsgleichungen.',
+     'Tipp: Eine Stufenzeile mit einer 1 am Anfang erspart Brüche.']}
+  ]},
+uebung:{
+  intro:'Übungsblatt 011, Aufgabe 2 b) bis d). Tragen Sie zuerst Ihre Lösung in das Feld ein und öffnen Sie danach die Lösung zur Kontrolle. Tipps öffnen Sie nur bei Bedarf.',
+  cards:[
+  {title:'Aufgabe 2 b) – Parabel durch drei Punkte',
+   task:'Der Graph einer quadratischen Funktion verläuft durch P₁(1 | 7), P₂(0 | 4,5) und P₃(−2 | 2,5). Stellen Sie das lineare Gleichungssystem auf und geben Sie g(x) an.',
+   inputs:[{l:'g(x) =',wide:1,ph:'z. B. 2x² + 3x + 1',hint:'Erlaubt: x² oder x^2, Dezimalzahlen und Brüche wie 1/2.',ans:{type:'poly',coef:{2:0.5,1:2,0:4.5}}}],
+   tips:[
+    'Jeder Punkt liefert eine Gleichung. Setzen Sie x und y in den Ansatz g(x) = ax² + bx + c ein. Was bleibt bei P₂(0 | 4,5) übrig? Achten Sie bei P₃ auf (−2)².',
+    'Schreiben Sie das System als erweiterte Koeffizientenmatrix. Fehlt eine Unbekannte, steht dort eine 0. Welche Zeile hat schon zwei Nullen?',
+    'Eine Zeile mit zwei Nullen gehört ans Ende. Tauschen Sie dafür (II) und (III). Dann bleibt nur noch eine Null zu erzeugen. Mit welchem Faktor addieren Sie (I) zu (III)?',
+    'Lesen Sie die Stufenform von unten nach oben ab: zuerst c, dann b, dann a.'],
+   solution:['Ansatz g(x) = ax² + bx + c. Einsetzen von P₁, P₂ und P₃ liefert:'
+      +eqs([['(I)','1a + 1b + 1c = 7'],['(II)','0a + 0b + 1c = 4,5'],['(III)','4a − 2b + 1c = 2,5']]),
+     'Erweiterte Koeffizientenmatrix:',
+     mat([['1','1','1','7'],['0','0','1','4,5'],['4','−2','1','2,5']]),
+     'In (II) stehen schon zwei Nullen. Diese Zeile gehört ans Ende: (II) und (III) tauschen. Die Zeilen behalten ihre Nummern:',
+     mat([['1','1','1','7'],['4','−2','1','2,5'],['0','0','1','4,5']],null,['(I)','(III)','(II)']),
+     '(III) → (III) − 4·(I):',
+     mat([['1','1','1','7'],['0','−6','−3','−25,5'],['0','0','1','4,5']],['','− 4·(I)',''],['(I)','(III)','(II)']),
+     'Von unten nach oben einsetzen:',
+     eqs([['(II)','c = 4,5'],['(III)','−6b − 3·4,5 = −25,5'],['','b = 2'],['(I)','a + 2 + 4,5 = 7'],['','a = 0,5']]),
+     'g(x) = 0,5x² + 2x + 4,5',
+     'Probe mit den drei Punkten:',
+     eqs([['g(1)','0,5 + 2 + 4,5 = 7 ✓'],['g(0)','4,5 ✓'],['g(−2)','2 − 4 + 4,5 = 2,5 ✓']])]},
+  {title:'Aufgabe 2 c) – Lösungsmenge aus Matrizen',
+   task:'Bestimmen Sie die Lösungsmenge der beiden Matrizen und überprüfen Sie Ihre Lösung mithilfe eines digitalen Hilfsmittels.'
+     +'<div class="ln"><b>Matrix 1</b>'+mat([['1','0','0','2'],['0','1','0','3'],['0','0','1','5']])+'<b>Matrix 2</b>'+mat([['1','1','4','70'],['2','3','13','23'],['2','4','12','18']])+'</div>',
+   inputs:[{l:'Matrix 1: L =',wide:1,ph:'{(a; b; c)}',hint:'Zahlen mit Semikolon trennen.',ans:{type:'tuple',vals:[2,3,5]}},{l:'Matrix 2: L =',wide:1,ph:'{(a; b; c)}',hint:'Brüche (z. B. −71/3) oder auf 2 Dezimalstellen gerundet.',ans:{type:'tuple',vals:[505/3,-71/3,-56/3],approx:1}}],
+   tips:[
+    'Matrix 1: Lesen Sie jede Zeile als Gleichung, zum Beispiel (I): 1a + 0b + 0c = 2. Was bedeutet das für a?',
+    'Matrix 2: Erzeugen Sie zuerst Nullen in Spalte 1. Welche Vielfachen von (I) ziehen Sie von (II) und von (III) ab?',
+    'Danach steht in (II) eine 1 in Spalte 2. Ziehen Sie ein Vielfaches von (II) von (III) ab. Rechnen Sie 4 − 2·5 und −122 − 2·(−117) aus. Es entstehen Brüche, das ist hier normal.',
+    'Zur Kontrolle: Im Reiter „Gauß-Trainer“ wählen Sie unter „System“ die Matrix 2 aus und geben die Umformungen selbst ein.'],
+   solution:['<b>Matrix 1:</b> Jede Zeile lesen: a = 2, b = 3, c = 5. L = {(2; 3; 5)}',
+     '<b>Matrix 2:</b> Ausgangsmatrix:',
+     mat([['1','1','4','70'],['2','3','13','23'],['2','4','12','18']]),
+     '(II) → (II) − 2·(I) und (III) → (III) − 2·(I):',
+     mat([['1','1','4','70'],['0','1','5','−117'],['0','2','4','−122']],['','− 2·(I)','− 2·(I)']),
+     '(III) → (III) − 2·(II):',
+     mat([['1','1','4','70'],['0','1','5','−117'],['0','0','−6','112']],['','','− 2·(II)']),
+     'Von unten nach oben einsetzen:',
+     eqs([['(III)','−6c = 112'],['','c = −56/3'],['(II)','b + 5c = −117'],['','b − 280/3 = −117'],['','b = −71/3'],['(I)','a + b + 4c = 70'],['','a − 71/3 − 224/3 = 70'],['','a = 505/3']]),
+     'L = {('+fr(505,3)+'; −'+fr(71,3)+'; −'+fr(56,3)+')}',
+     'Dezimal: a ≈ 168,33; b ≈ −23,67; c ≈ −18,67. Probe in (I): '+fr(505,3)+' − '+fr(71,3)+' − '+fr(224,3)+' = '+fr(210,3)+' = 70 ✓.']},
+  {title:'Profi-Aufgabe 2 d) – Schweine und Gänse',
+   task:'Auf einem Bauernhof gibt es Schweine und Gänse mit insgesamt 14 Köpfen und 48 Füßen.'
+     +'<div class="ln">• Ermitteln Sie, wie viele Schweine und Gänse auf dem Bauernhof leben.<br>• Ein Besucher behauptet, doppelt so viele Schweine wie Gänse gesehen zu haben. Überprüfen Sie das.</div>',
+   inputs:[{l:'Schweine =',ph:'Anzahl',ans:{type:'num',val:10}},{l:'Gänse =',ph:'Anzahl',ans:{type:'num',val:4}},{l:'Aussage des Besuchers',sel:['stimmt','stimmt nicht'],ans:{type:'sel',val:'stimmt nicht'}}],
+   tips:[
+    'Wählen Sie Variablen: s = Anzahl der Schweine, g = Anzahl der Gänse. Was bedeuten „14 Köpfe“? Jedes Tier hat einen Kopf.',
+    'Köpfe: s + g = 14. Wie viele Füße hat ein Schwein, wie viele eine Gans? Stellen Sie damit die zweite Gleichung auf.',
+    'Eliminieren Sie s in (II). Mit welchem Faktor multiplizieren Sie (I), bevor Sie es zu (II) addieren?'
+      +elim(['(I)   1s + 1g = 14','(II)  4s + 2g = 48'],[{from:0,to:1,f:'( ? )'}]),
+    'Zum Überprüfen: Wäre s = 2g richtig? Setzen Sie Ihre Lösung ein. Oder nehmen Sie s − 2g = 0 als dritte Gleichung dazu und lesen Sie die letzte Zeile der Stufenform.'],
+   solution:['Ein Schwein hat 4 Füße, eine Gans 2. Mit s = Schweine und g = Gänse:'
+      +eqs([['(I)','s + g = 14'],['(II)','4s + 2g = 48']]),
+     'Ausgangsmatrix:',
+     mat([['1','1','14'],['4','2','48']]),
+     '(II) → (II) − 4·(I):',
+     mat([['1','1','14'],['0','−2','−8']],['','− 4·(I)']),
+     'Von unten nach oben einsetzen:',
+     eqs([['(II)','−2g = −8'],['','g = 4'],['(I)','s + 4 = 14'],['','s = 10']]),
+     'L = {(10; 4)}',
+     'Probe:',
+     eqs([['(I)','10 + 4 = 14 ✓'],['(II)','40 + 8 = 48 ✓']]),
+     'Antwort: 10 Schweine und 4 Gänse.',
+     '<b>Behauptung des Besuchers:</b> Doppelt so viele Schweine wie Gänse hieße s = 2g. Hier ist s = 10, aber 2g = 8. Die Behauptung stimmt nicht.',
+     'Mit Gauß-Verfahren: Nimmt man (III) s − 2g = 0 hinzu, ergibt sich als Ausgangsmatrix:',
+     mat([['1','1','14'],['4','2','48'],['1','−2','0']]),
+     '(II) → (II) − 4·(I) und (III) → (III) − (I):',
+     mat([['1','1','14'],['0','−2','−8'],['0','−3','−14']],['','− 4·(I)','− (I)']),
+     '(III) → (III) − 1,5·(II):',
+     mat([['1','1','14'],['0','−2','−8'],['0','0','−2']],['','','− 1,5·(II)']),
+     'Die letzte Zeile lautet 0 = −2. Das ist ein Widerspruch, das System hat keine Lösung. Die Behauptung ist also falsch.']}
+  ]},
+faelle:{
+  intro:'Nicht jedes System hat genau eine Lösung. Die Stufenform zeigt, was vorliegt.',
+  cards:[
+  {title:'Zwei Systeme, ein Unterschied',
+   task:'Lösen Sie beide Systeme mit dem Gauß-Verfahren. Sie unterscheiden sich nur in einer Zahl. Beobachten Sie die letzte Zeile.'
+     +'<div class="sys2"><div><b>System A</b>'+eqs([['','x + 2y − z = 1'],['','2x + y + z = 5'],['','3x + 3y = <b>7</b>']])+'</div><div><b>System B</b>'+eqs([['','x + 2y − z = 1'],['','2x + y + z = 5'],['','3x + 3y = <b>6</b>']])+'</div></div>',
+   inputs:[{l:'System A',sel:S3,ans:{type:'sel',val:'keine Lösung'}},{l:'System B',sel:S3,ans:{type:'sel',val:'unendlich viele Lösungen'}},{l:'System B: L =',wide:1,ph:'{(… ; … ; z)}',hint:'Mit Parameter z, z. B. {(1 + z; 2z; z)}. Auch (1 + z; 2z; z) ohne Klammern wird erkannt.',ans:{type:'param',sys:[[1,2,-1,1],[2,1,1,5],[3,3,0,6]]}}],
+   tips:[
+    'Erzeugen Sie zuerst Nullen in Spalte 1: (II) → (II) − 2·(I) und (III) → (III) − 3·(I).',
+    'Danach sehen zwei Zeilen links gleich aus. Welche Umformung macht in einer davon die linke Seite zu lauter Nullen?',
+    'Lesen Sie die letzte Zeile als Gleichung: 0 = ? Ist das bei A bzw. bei B wahr oder falsch?'],
+   solution:['<b>System A:</b> Ausgangsmatrix:',mat([['1','2','−1','1'],['2','1','1','5'],['3','3','0','7']]),
+     '(II) → (II) − 2·(I) und (III) → (III) − 3·(I):',mat([['1','2','−1','1'],['0','−3','3','3'],['0','−3','3','4']],['','− 2·(I)','− 3·(I)']),
+     '(III) → (III) − (II):',mat([['1','2','−1','1'],['0','−3','3','3'],['0','0','0','1']],['','','− (II)']),
+     'Letzte Zeile: 0 = 1. Das ist ein Widerspruch, also keine Lösung: L = { }.',
+     '<b>System B:</b> Ausgangsmatrix:',mat([['1','2','−1','1'],['2','1','1','5'],['3','3','0','6']]),
+     '(II) → (II) − 2·(I) und (III) → (III) − 3·(I):',mat([['1','2','−1','1'],['0','−3','3','3'],['0','−3','3','3']],['','− 2·(I)','− 3·(I)']),
+     '(III) → (III) − (II):',mat([['1','2','−1','1'],['0','−3','3','3'],['0','0','0','0']],['','','− (II)']),
+     'Letzte Zeile: 0 = 0, immer wahr. Es bleiben zwei Gleichungen für drei Unbekannte. z bleibt frei wählbar. Von unten nach oben:',
+     eqs([['(II)','−3y + 3z = 3'],['','y = z − 1'],['(I)','x + 2(z − 1) − z = 1'],['','x = 3 − z']]),
+     'L = {(3 − z; z − 1; z) | z ∈ ℝ}. Probe mit z = 0: (3; −1; 0) erfüllt alle drei Gleichungen.']},
+  {title:'Stufenformen lesen',
+   task:'Ordnen Sie jeder Stufenform den Lösungsfall zu (genau eine, keine, unendlich viele Lösungen). Geben Sie bei genau einer Lösung diese an.'
+     +'<div class="ln"><b>P</b>'+mat([['1','1','0','3'],['0','1','1','4'],['0','0','2','6']])+'<b>Q</b>'+mat([['1','0','2','3'],['0','1','−1','2'],['0','0','0','0']])+'<b>R</b>'+mat([['1','1','1','4'],['0','2','1','3'],['0','0','0','5']])+'</div>',
+   inputs:[{l:'P',sel:S3,ans:{type:'sel',val:'genau eine Lösung'}},{l:'P: L =',wide:1,ph:'{(a; b; c)}',hint:'Nur ausfüllen, wenn es genau eine Lösung gibt.',ans:{type:'tuple',vals:[2,1,3]}},{l:'Q',sel:S3,ans:{type:'sel',val:'unendlich viele Lösungen'}},{l:'Q: L =',wide:1,ph:'{(… ; … ; z)}',hint:'Mit Parameter z, z. B. {(1 + z; 2z; z)}. Auch (1 + z; 2z; z) ohne Klammern wird erkannt.',ans:{type:'param',sys:[[1,0,2,3],[0,1,-1,2],[0,0,0,0]]}},{l:'R',sel:S3,ans:{type:'sel',val:'keine Lösung'}}],
+   tips:[
+    'Lesen Sie jeweils die letzte Zeile als Gleichung.',
+    'Welche letzte Zeile bestimmt eine Unbekannte eindeutig? Welche ist immer wahr? Welche nie?'],
+   solution:['<b>P:</b> genau eine Lösung. Von unten nach oben:',
+     eqs([['(III)','2z = 6'],['','z = 3'],['(II)','y + 3 = 4'],['','y = 1'],['(I)','x + 1 = 3'],['','x = 2']]),
+     'L = {(2; 1; 3)}',
+     '<b>Q:</b> unendlich viele Lösungen (Nullzeile). z bleibt frei wählbar:',
+     eqs([['(II)','y − z = 2'],['','y = 2 + z'],['(I)','x + 2z = 3'],['','x = 3 − 2z']]),
+     'L = {(3 − 2z; 2 + z; z) | z ∈ ℝ}',
+     '<b>R:</b> keine Lösung, denn die letzte Zeile lautet 0 = 5.',
+     'Merkregel: Zeile 0 0 0 | c mit c ≠ 0 bedeutet keine Lösung. Eine Nullzeile 0 0 0 | 0 (und kein Widerspruch) bedeutet unendlich viele Lösungen. Hat jede Zeile eine Stufe, gibt es genau eine Lösung.']}
+  ]},
+uebung2:{
+  intro:'Aufgaben aus dem Buch (Seiten 180 bis 183): Lösungsfälle, unter- und überbestimmte Systeme und Systeme mit Parameter. Tragen Sie zuerst Ihre Lösung ein, klicken Sie auf „Überprüfen“ und öffnen Sie dann die Lösung.',
+  cards:[
+  {title:'Aufgabe 1 – Stufenform lesen (Buch S. 180, Nr. 8)',
+   task:'Die Matrizen sind erweiterte Koeffizientenmatrizen eines Systems in x, y, z. Prüfen Sie, ob es genau eine, keine oder unendlich viele Lösungen gibt, und geben Sie die Lösungsmenge an. Bei unendlich vielen Lösungen ist z der Parameter.'
+     +'<div class="ln"><b>a)</b>'+mat([['2','1','0','8'],['0','1','2','4'],['0','0','0','0']])+'<b>b)</b>'+mat([['−4','0','16','−8'],['0','4','5','−3'],['0','−8','−10','6']])+'<b>c)</b>'+mat([['1','5','0','−1'],['0','1','3','3'],['0','0','0','4']])+'</div>',
+   inputs:[{l:'a) Lösungsfall',sel:S3,ans:{type:'sel',val:'unendlich viele Lösungen'}},{l:'a) L =',wide:1,ph:'{(… ; … ; z)}',hint:'Mit Parameter z, z. B. {(1 + z; 2z; z)}.',ans:{type:'param',sys:[[2,1,0,8],[0,1,2,4],[0,0,0,0]]}},
+     {l:'b) Lösungsfall',sel:S3,ans:{type:'sel',val:'unendlich viele Lösungen'}},{l:'b) L =',wide:1,ph:'{(… ; … ; z)}',hint:'Brüche wie 3/4 sind erlaubt.',ans:{type:'param',sys:[[-4,0,16,-8],[0,4,5,-3],[0,-8,-10,6]]}},
+     {l:'c) Lösungsfall',sel:S3,ans:{type:'sel',val:'keine Lösung'}},{l:'c) L =',wide:1,ph:'{ } bei leerer Menge',hint:'Leere Menge: { } oder ∅ oder „keine“.',ans:{type:'none'}}],
+   tips:[
+    'Lesen Sie zuerst die letzte Zeile als Gleichung. Steht dort 0 = 0, 0 = Zahl ≠ 0, oder eine Unbekannte?',
+    'Bei b) sieht es nicht nach Stufenform aus. Welcher Zusammenhang besteht zwischen (II) und (III)? Probieren Sie (III) → (III) + 2·(II).',
+    'Bei unendlich vielen Lösungen: z frei wählen, dann von unten nach oben y und x durch z ausdrücken.'],
+   solution:['<b>a)</b> Die letzte Zeile ist eine Nullzeile (0 = 0), es gibt keinen Widerspruch. Es gibt unendlich viele Lösungen. z ist frei, von unten nach oben:',
+     eqs([['(II)','y + 2z = 4'],['','y = 4 − 2z'],['(I)','2x + 4 − 2z = 8'],['','x = 2 + z']]),
+     'L = {(2 + z; 4 − 2z; z) | z ∈ ℝ}',
+     '<b>b)</b> (III) → (III) + 2·(II):',
+     mat([['−4','0','16','−8'],['0','4','5','−3'],['0','0','0','0']],['','','+ 2·(II)']),
+     'Nullzeile, kein Widerspruch: unendlich viele Lösungen. Mit freiem z:',
+     eqs([['(II)','4y + 5z = −3'],['','y = −3/4 − 5z/4'],['(I)','−4x + 16z = −8'],['','x = 2 + 4z']]),
+     'L = {(2 + 4z; −3/4 − 5z/4; z) | z ∈ ℝ}',
+     '<b>c)</b> Die letzte Zeile lautet 0x + 0y + 0z = 4, also 0 = 4. Das ist ein Widerspruch: keine Lösung.',
+     'L = { }']},
+  {title:'Aufgabe 2 – Unter- oder überbestimmt? (Buch S. 180, Nr. 9)',
+   task:'Entscheiden Sie, ob das System unterbestimmt oder überbestimmt ist, und geben Sie die Lösungsmenge an.'
+     +'<div class="ln"><b>a)</b>'+eqs([['(I)','x + y = 1'],['(II)','x + z = 2']])+'<b>b)</b>'+eqs([['(I)','a + b = 1'],['(II)','a − b = −a'],['(III)','a + b = −b']])+'<b>c)</b>'+eqs([['(I)','a + b = 0'],['(II)','a − b = −a'],['(III)','a + b = −b']])+'</div>',
+   inputs:[{l:'a)',sel:['unterbestimmt','überbestimmt'],ans:{type:'sel',val:'unterbestimmt'}},{l:'a) L =',wide:1,ph:'{(… ; … ; z)}',hint:'Parameter z.',ans:{type:'param',sys:[[1,1,0,1],[1,0,1,2]]}},
+     {l:'b)',sel:['unterbestimmt','überbestimmt'],ans:{type:'sel',val:'überbestimmt'}},{l:'b) L =',wide:1,ph:'{ } oder {(a; b)}',ans:{type:'none'}},
+     {l:'c)',sel:['unterbestimmt','überbestimmt'],ans:{type:'sel',val:'überbestimmt'}},{l:'c) L =',wide:1,ph:'{ } oder {(a; b)}',ans:{type:'tuple',vals:[0,0]}}],
+   tips:[
+    'Zählen Sie Gleichungen und Unbekannte. Mehr Gleichungen als Unbekannte heißt überbestimmt.',
+    'Bei b) und c) stehen Unbekannte auch rechts. Bringen Sie alles auf die linke Seite: a − b = −a wird zu 2a − b = 0.',
+    'Überbestimmt heißt nicht „keine Lösung“. Entscheidend ist die Stufenform: Entsteht ein Widerspruch oder eine Nullzeile?'],
+   solution:['<b>a)</b> 2 Gleichungen, 3 Unbekannte: unterbestimmt.',
+     mat([['1','1','0','1'],['1','0','1','2']]),
+     '(II) → (II) − (I):',
+     mat([['1','1','0','1'],['0','−1','1','1']],['','− (I)']),
+     'z ist frei. Von unten nach oben: y = z − 1 und x = 1 − y = 2 − z.',
+     'L = {(2 − z; z − 1; z) | z ∈ ℝ}',
+     '<b>b)</b> 3 Gleichungen, 2 Unbekannte: überbestimmt. In Normalform:',
+     eqs([['(I)','a + b = 1'],['(II)','2a − b = 0'],['(III)','a + 2b = 0']]),
+     '(II) → (II) − 2·(I) und (III) → (III) − (I), dann (III) → 3·(III) + (II):',
+     mat([['1','1','1'],['0','−3','−2'],['0','0','−5']]),
+     'Die letzte Zeile lautet 0 = −5, ein Widerspruch. L = { }',
+     '<b>c)</b> 3 Gleichungen, 2 Unbekannte: überbestimmt. In Normalform:',
+     eqs([['(I)','a + b = 0'],['(II)','2a − b = 0'],['(III)','a + 2b = 0']]),
+     '(II) → (II) − 2·(I) und (III) → (III) − (I), dann (III) → 3·(III) + (II):',
+     mat([['1','1','0'],['0','−3','0'],['0','0','0']]),
+     'Nullzeile ohne Widerspruch: b = 0 und a = 0. L = {(0; 0)}. Das System ist überbestimmt und trotzdem lösbar.']},
+  {title:'Aufgabe 3 – Parameter in der Stufenform (Buch S. 182, Nr. 1 a)',
+   task:'Das System ist schon in Stufenform gegeben. Für welche Werte von a gibt es genau eine, keine oder unendlich viele Lösungen?'
+     +mat([['1','3','2','2'],['0','−2','3','−1'],['0','0','a² − 1','a + 1']]),
+   inputs:[{l:'genau eine Lösung für',ph:'a ≠ …',hint:'Zum Beispiel „a ≠ 5 und a ≠ 7“.',ans:{type:'aset',vals:[-1,1],excl:true}},{l:'keine Lösung für',ph:'a = …',ans:{type:'aset',vals:[1],excl:false}},{l:'unendlich viele für',ph:'a = …',ans:{type:'aset',vals:[-1],excl:false}}],
+   tips:[
+    'Schauen Sie nur auf die letzte Zeile: (a² − 1)·z = a + 1. Wann kann man durch a² − 1 teilen?',
+    'Wann ist a² − 1 = 0? Das sind die Sonderfälle. Es gibt zwei Werte.',
+    'Setzen Sie jeden Sonderwert in die letzte Zeile ein. Entsteht 0 = 0 oder 0 = Zahl ≠ 0?'],
+   solution:['Letzte Zeile: (a² − 1)·z = a + 1.',
+     '<b>Fall 1:</b> a² − 1 ≠ 0, also a ≠ 1 und a ≠ −1. Man darf durch a² − 1 teilen, z ist eindeutig bestimmt: genau eine Lösung.',
+     '<b>Fall 2:</b> a = 1. Die Zeile lautet 0·z = 2, also 0 = 2. Keine Lösung.',
+     '<b>Fall 3:</b> a = −1. Die Zeile lautet 0·z = 0, also 0 = 0. Unendlich viele Lösungen.',
+     'Ergebnis: genau eine für a ≠ 1 und a ≠ −1, keine für a = 1, unendlich viele für a = −1.']},
+  {title:'Aufgabe 4 – Gauß-Verfahren mit Lösungsfall (Buch S. 183, Nr. 1)',
+   task:'Lösen Sie mit dem Gauß-Verfahren. Entscheiden Sie, ob es genau eine, keine oder unendlich viele Lösungen gibt, und geben Sie die Lösungsmenge an (bei unendlich vielen mit Parameter z).'
+     +'<div class="ln"><b>System 1</b>'+eqs([['(I)','2x − 3y − 10z = 16'],['(II)','2x + 2y + 3z = 9'],['(III)','−2x − 5y − 8z = −2']])+'<b>System 2</b>'+eqs([['(I)','0,5x − 2y + 3z = 15'],['(II)','3x + 10y − 2z = −16'],['(III)','6x + 9y + 6z = 27']])+'<b>System 3</b>'+eqs([['(I)','7x − 14y + 7z = 21'],['(II)','x − 10y + 5z = 15'],['(III)','−2x + 4y − 2z = −6']])+'</div>',
+   inputs:[{l:'System 1',sel:S3,ans:{type:'sel',val:'genau eine Lösung'}},{l:'System 1: L =',wide:1,ph:'{(x; y; z)}',ans:{type:'tuple',vals:[7,-4,1]}},
+     {l:'System 2',sel:S3,ans:{type:'sel',val:'keine Lösung'}},
+     {l:'System 2: L =',wide:1,ph:'',ans:{type:'none'}},
+     {l:'System 3',sel:S3,ans:{type:'sel',val:'unendlich viele Lösungen'}},{l:'System 3: L =',wide:1,ph:'{(… ; … ; z)}',hint:'Mit Parameter z, z. B. {(1 + z; 2z; z)}.',ans:{type:'param',sys:[[7,-14,7,21],[1,-10,5,15],[-2,4,-2,-6]]}}],
+   tips:[
+    'System 1: Erzeugen Sie zuerst Nullen in Spalte 1. Eine Zeile können Sie mit (I) addieren, eine andere subtrahieren.',
+    'System 2: Multiplizieren Sie (I) mit 2, dann gibt es keine Dezimalzahl mehr. Vor dem letzten Schritt lohnt es sich, (II) durch 2 und (III) durch 3 zu teilen.',
+    'System 3: Teilen Sie (I) durch 7 und (III) durch −2. Fällt Ihnen dann etwas auf?'],
+   solution:['<b>System 1:</b> Ausgangsmatrix und erster Schritt (II) → (II) − (I), (III) → (III) + (I):',
+     mat([['2','−3','−10','16'],['2','2','3','9'],['−2','−5','−8','−2']]),
+     mat([['2','−3','−10','16'],['0','5','13','−7'],['0','−8','−18','14']],['','− (I)','+ (I)']),
+     '(III) → 5·(III) + 8·(II):',
+     mat([['2','−3','−10','16'],['0','5','13','−7'],['0','0','14','14']]),
+     'Von unten nach oben einsetzen:',
+     eqs([['(III)','14z = 14'],['','z = 1'],['(II)','5y + 13 = −7'],['','y = −4'],['(I)','2x + 12 − 10 = 16'],['','x = 7']]),
+     'L = {(7; −4; 1)}. Genau eine Lösung.',
+     '<b>System 2:</b> (I) → 2·(I), danach (II) → (II) − 3·(I) und (III) → (III) − 6·(I):',
+     mat([['1','−4','6','30'],['0','22','−20','−106'],['0','33','−30','−153']],['','− 3·(I)','− 6·(I)']),
+     '(II) → ½·(II) und (III) → ⅓·(III), dann (III) → (III) − (II):',
+     mat([['1','−4','6','30'],['0','11','−10','−53'],['0','0','0','2']],['','','− (II)']),
+     'Die letzte Zeile lautet 0 = 2. Widerspruch, also keine Lösung: L = { }.',
+     '<b>System 3:</b> (I) durch 7 und (III) durch −2 teilen. Dann sind (I) und (III) gleich:',
+     mat([['1','−2','1','3'],['1','−10','5','15'],['1','−2','1','3']]),
+     '(II) → (II) − (I) und (III) → (III) − (I):',
+     mat([['1','−2','1','3'],['0','−8','4','12'],['0','0','0','0']],['','− (I)','− (I)']),
+     'Nullzeile ohne Widerspruch: unendlich viele Lösungen. z ist frei:',
+     eqs([['(II)','−8y + 4z = 12'],['','y = −3/2 + z/2'],['(I)','x + 3 − z + z = 3'],['','x = 0']]),
+     'L = {(0; −3/2 + z/2; z) | z ∈ ℝ}']},
+  {title:'Aufgabe 5 – Parameter im System (Buch S. 183, Nr. 2 b)',
+   task:'Für welche reellen Zahlen a hat das System genau eine, keine oder unendlich viele Lösungen?'
+     +eqs([['(I)','x − 2y + z = −5'],['(II)','y + 3z = 1'],['(III)','a·(a − 2)·z = a']]),
+   inputs:[{l:'genau eine Lösung für',ph:'a ≠ …',ans:{type:'aset',vals:[0,2],excl:true}},{l:'keine Lösung für',ph:'a = …',ans:{type:'aset',vals:[2],excl:false}},{l:'unendlich viele für',ph:'a = …',ans:{type:'aset',vals:[0],excl:false}}],
+   tips:[
+    'Das System hat schon Stufenform. Nur Gleichung (III) enthält a. Wann darf man durch a·(a − 2) teilen?',
+    'Ein Produkt ist 0, wenn ein Faktor 0 ist. Für welche a gilt a·(a − 2) = 0?',
+    'Setzen Sie die beiden Sonderwerte einzeln in (III) ein und prüfen Sie, ob 0 = 0 oder ein Widerspruch entsteht.'],
+   solution:['Gleichung (III): a·(a − 2)·z = a. Das Produkt a·(a − 2) ist 0 für a = 0 und a = 2.',
+     '<b>a ≠ 0 und a ≠ 2:</b> Man darf teilen, z ist eindeutig, und damit y und x: genau eine Lösung.',
+     '<b>a = 0:</b> (III) lautet 0·z = 0. Immer wahr, unendlich viele Lösungen.',
+     '<b>a = 2:</b> (III) lautet 0·z = 2. Widerspruch, keine Lösung.',
+     'Merke: Sonderfälle sind genau die Werte, bei denen der Koeffizient von z gleich 0 wird. Erst dort entscheidet die rechte Seite.']}
+  ]},
+experte:{
+  intro:'Sie müssen nicht alle Aufgaben schaffen. Versuchen Sie es zuerst selbst. Die Lösung dient der Kontrolle.',
+  cards:[
+  {title:'E1 – Ströme im Netzwerk',
+   task:'In einem Netzwerk mit zwei Spannungsquellen (U₁ = 16 V, U₂ = 17 V) und den Widerständen R₁ = 2 kΩ, R₂ = 5 kΩ, R₃ = 4 kΩ liefern Knoten- und Maschenregel das folgende System (Ströme in mA, Widerstände in kΩ):'
+     +eqs([['(I)','I₁ + I₂ − I₃ = 0'],['(II)','2·I₁ + 4·I₃ = 16'],['(III)','5·I₂ + 4·I₃ = 17']])
+     +'Bestimmen Sie I₁, I₂ und I₃.',
+   inputs:[{l:'I₁ in mA =',ans:{type:'num',val:2,units:['ma']}},{l:'I₂ in mA =',ans:{type:'num',val:1,units:['ma']}},{l:'I₃ in mA =',ans:{type:'num',val:3,units:['ma']}}],
+   tips:[
+    'Schreiben Sie die erweiterte Koeffizientenmatrix auf. Gleichung (II) enthält kein I₂, dort steht eine 0.',
+    'Nullen in Spalte 1: Welches Vielfache von (I) ziehen Sie von (II) ab? (III) hat dort schon eine 0.',
+    'Vor der zweiten Spalte können Sie (II) durch −2 teilen. Das erspart Brüche. Danach (III) − 5·(II).'],
+   solution:['Ausgangsmatrix:',mat([['1','1','−1','0'],['2','0','4','16'],['0','5','4','17']]),
+     '(II) → (II) − 2·(I):',mat([['1','1','−1','0'],['0','−2','6','16'],['0','5','4','17']],['','− 2·(I)','']),
+     '(II) → −½·(II):',mat([['1','1','−1','0'],['0','1','−3','−8'],['0','5','4','17']],['','· (−½)','']),
+     '(III) → (III) − 5·(II):',mat([['1','1','−1','0'],['0','1','−3','−8'],['0','0','19','57']],['','','− 5·(II)']),
+     'Von unten nach oben einsetzen:',
+     eqs([['(III)','19·I₃ = 57'],['','I₃ = 3'],['(II)','I₂ − 3·3 = −8'],['','I₂ = 1'],['(I)','I₁ + 1 − 3 = 0'],['','I₁ = 2']]),
+     'Probe in den ursprünglichen Gleichungen:',
+     eqs([['(I)','2 + 1 − 3 = 0 ✓'],['(II)','4 + 12 = 16 ✓'],['(III)','5 + 12 = 17 ✓']]),
+     'Antwort: I₁ = 2 mA, I₂ = 1 mA, I₃ = 3 mA.']},
+  {title:'E2 – Legierung mischen',
+   task:'Aus drei Legierungen sollen 100 kg einer neuen Legierung mit 70 % Kupfer, 24 % Zink und 6 % Zinn gemischt werden.'
+     +'<table class="tbl"><tr><th></th><th>Cu</th><th>Zn</th><th>Sn</th></tr><tr><td>L1</td><td>60 %</td><td>40 %</td><td>0 %</td></tr><tr><td>L2</td><td>90 %</td><td>0 %</td><td>10 %</td></tr><tr><td>L3</td><td>70 %</td><td>20 %</td><td>10 %</td></tr></table>'
+     +'Wie viel kg von L1, L2 und L3 werden gebraucht?',
+   inputs:[{l:'L1 in kg =',ans:{type:'num',val:40,units:['kg']}},{l:'L2 in kg =',ans:{type:'num',val:20,units:['kg']}},{l:'L3 in kg =',ans:{type:'num',val:40,units:['kg']}}],
+   tips:[
+    'Unbekannte: a, b, c = Masse in kg von L1, L2, L3. Stellen Sie je eine Gleichung für Kupfer, Zink und Zinn auf (Masse des Elements in der Mischung).',
+    'Beispiel Zinn: Nur L2 und L3 enthalten Zinn. Welche Gleichung folgt für 6 kg Zinn? Multiplizieren Sie mit 10, um Dezimalzahlen zu vermeiden.',
+    'In der Zink- und der Zinngleichung fehlt jeweils eine Unbekannte. Wählen Sie die Reihenfolge der Zeilen so, dass das Verfahren glatt läuft (Zeilentausch ist erlaubt).'],
+   solution:['Kupfer (I), Zink (II, durch 2 geteilt) und Zinn (III):'
+      +eqs([['(I)','6a + 9b + 7c = 700'],['(II)','2a + 1c = 120'],['(III)','1b + 1c = 60']]),
+     'Ausgangsmatrix:',
+     mat([['6','9','7','700'],['2','0','1','120'],['0','1','1','60']]),
+     'Zeilen so tauschen, dass eine Stufenform möglich wird. Die Zeilen behalten ihre Nummern:',
+     mat([['2','0','1','120'],['0','1','1','60'],['6','9','7','700']],null,['(II)','(III)','(I)']),
+     '(I) → (I) − 3·(II):',
+     mat([['2','0','1','120'],['0','1','1','60'],['0','9','4','340']],['','','− 3·(II)'],['(II)','(III)','(I)']),
+     '(I) → (I) − 9·(III):',
+     mat([['2','0','1','120'],['0','1','1','60'],['0','0','−5','−200']],['','','− 9·(III)'],['(II)','(III)','(I)']),
+     'Von unten nach oben einsetzen:',
+     eqs([['(I)','−5c = −200'],['','c = 40'],['(III)','b + 40 = 60'],['','b = 20'],['(II)','2a + 40 = 120'],['','a = 40']]),
+     'Probe in den ursprünglichen Gleichungen:',
+     eqs([['Cu','240+180+280 = 700 ✓'],['Zn','160 + 80 = 240 ✓'],['Sn','20 + 40 = 60 ✓']]),
+     'Antwort: 40 kg L1, 20 kg L2, 40 kg L3.']},
+  {title:'E3 – Weniger Gleichungen als Unbekannte',
+   task:'Lösen Sie das System und geben Sie die Lösungsmenge mit einem Parameter an. Nennen Sie zwei konkrete Lösungen.'
+     +eqs([['(I)','x + y + z = 6'],['(II)','x − y + 3z = 2']]),
+   inputs:[{l:'L =',wide:1,ph:'{(… ; … ; z)}',hint:'Mit Parameter z, z. B. {(1 + z; 2z; z)}. Auch (1 + z; 2z; z) ohne Klammern wird erkannt.',ans:{type:'param',sys:[[1,1,1,6],[1,-1,3,2]]}},{l:'Eine konkrete Lösung',wide:1,ph:'(x; y; z)',hint:'Irgendein Zahlentripel, das beide Gleichungen erfüllt.',ans:{type:'solves',sys:[[1,1,1,6],[1,-1,3,2]]}}],
+   tips:[
+    'Wie viele Gleichungen, wie viele Unbekannte? Was bedeutet das für die Eindeutigkeit?',
+    'Eliminieren Sie x mit (II) → (II) − (I). Eine Unbekannte bleibt frei wählbar. Wählen Sie z als Parameter.',
+    'Setzen Sie z rückwärts in die beiden Zeilen ein.'],
+   solution:['Ausgangsmatrix:',mat([['1','1','1','6'],['1','−1','3','2']]),
+     '(II) → (II) − (I):',mat([['1','1','1','6'],['0','−2','2','−4']],['','− (I)']),
+     'Es gibt nur zwei Gleichungen für drei Unbekannte. z bleibt frei wählbar. Von unten nach oben:',
+     eqs([['(II)','−2y + 2z = −4'],['','y = z + 2'],['(I)','x + (z + 2) + z = 6'],['','x = 4 − 2z']]),
+     'L = {(4 − 2z; z + 2; z) | z ∈ ℝ}',
+     'Beispiele: z = 0 ergibt (4; 2; 0), z = 1 ergibt (2; 3; 1). Beide erfüllen (I) und (II).']},
+  {title:'E4 – Ein Parameter im System',
+   task:'Gegeben ist das System mit Parameter k. Für welches k hat es a) keine, b) unendlich viele, c) genau eine Lösung?'
+     +eqs([['(I)','x + 2y − z = 1'],['(II)','2x + y + z = 5'],['(III)','3x + 3y = k']]),
+   inputs:[{l:'a) keine Lösung für',ph:'k ≠ …',hint:'Eine Zahl oder „k ≠ Zahl“. Wenn es keinen solchen Wert gibt: „nie“.',ans:{type:'aset',vals:[6],excl:true}},{l:'b) unendlich viele für',ph:'k = …',ans:{type:'aset',vals:[6],excl:false}},{l:'c) genau eine Lösung für',ph:'k = … oder nie',ans:{type:'aset',vals:[],excl:false}}],
+   tips:[
+    'Führen Sie das Gauß-Verfahren aus, ohne k einzusetzen. k bleibt in der rechten Spalte stehen.',
+    'Schauen Sie auf die letzte Zeile: (0 | 0 | 0 | ?). Was steht rechts?',
+    'Für welches k ist die rechte Seite 0, für welches nicht? Kann die linke Seite der letzten Zeile überhaupt jemals ungleich 0 werden?'],
+   solution:['Ausgangsmatrix:',mat([['1','2','−1','1'],['2','1','1','5'],['3','3','0','k']]),
+     '(II) → (II) − 2·(I) und (III) → (III) − 3·(I):',mat([['1','2','−1','1'],['0','−3','3','3'],['0','−3','3','k − 3']],['','− 2·(I)','− 3·(I)']),
+     '(III) → (III) − (II):',mat([['1','2','−1','1'],['0','−3','3','3'],['0','0','0','k − 6']],['','','− (II)']),
+     'a) k ≠ 6: Widerspruch 0 = k − 6, keine Lösung. b) k = 6: 0 = 0, unendlich viele Lösungen.',
+     'c) Nie, denn die linke Seite der letzten Zeile besteht immer aus Nullen. Eine eindeutige Lösung gibt es für kein k.']},
+  {title:'E5 – Fehlersuche in einer Schülerlösung',
+   task:'Eine Schülerin löst x + y + z = 6, 2x − y + z = 3, x + 2y − z = 2 so:'
+     +mat([['1','1','1','6'],['0','−3','−1','−9'],['0','1','−2','4']],['','− 2·(I)','− (I)'])
+     +'Danach rechnet sie (II) → (II) + 3·(III) und erhält (0 | 0 | −7 | 3), also z = −3/7. Das Ergebnis wirkt unschön. Finden Sie den Fehler und lösen Sie die Aufgabe richtig zu Ende.',
+   inputs:[{l:'Richtiger Wert rechts in (III)',ph:'Zahl',ans:{type:'num',val:-4}},{l:'L =',wide:1,ph:'{(x; y; z)}',ans:{type:'tuple',vals:[1,2,3]}}],
+   tips:[
+    'Machen Sie die Probe mit dem Ergebnis in allen drei ursprünglichen Gleichungen. Welche stimmt nicht?',
+    'Rechnen Sie die Zeile (III) → (III) − (I) selbst nach, Zahl für Zahl, auch rechts vom Strich.',
+    'Führen Sie die Rechnung ab dem Fehler korrekt zu Ende.'],
+   solution:['Fehler: In der letzten Spalte der Zeile (III) gilt 2 − 6 = −4 und nicht +4. Richtig ist (0 | 1 | −2 | −4).',
+     'Richtige Matrix nach dem ersten Schritt:',
+     mat([['1','1','1','6'],['0','−3','−1','−9'],['0','1','−2','−4']],['','− 2·(I)','− (I)']),
+     '(II) → (II) + 3·(III):',
+     mat([['1','1','1','6'],['0','0','−7','−21'],['0','1','−2','−4']],['','+ 3·(III)','']),
+     '(II) und (III) tauschen. Die Zeilen behalten ihre Nummern:',
+     mat([['1','1','1','6'],['0','1','−2','−4'],['0','0','−7','−21']],null,['(I)','(III)','(II)']),
+     'Von unten nach oben einsetzen:',
+     eqs([['(II)','−7z = −21'],['','z = 3'],['(III)','y − 2·3 = −4'],['','y = 2'],['(I)','x + 2 + 3 = 6'],['','x = 1']]),
+     'L = {(1; 2; 3)}',
+     'Merke: Brüche als Ergebnis bei „glatten“ Aufgaben sind ein Warnsignal. Die Probe in den Ausgangsgleichungen deckt solche Fehler auf.']}
+  ]},
+grundlagen:{
+  intro:'Zum Nachschlagen, wenn etwas nicht mehr ganz sitzt. Tippen Sie auf ein Thema, um es auf- oder zuzuklappen.',
+  cards:[
+  {title:'Lineares Gleichungssystem (LGS)',static:[
+    'Ein LGS besteht aus mehreren linearen Gleichungen mit denselben Unbekannten, zum Beispiel 3 Gleichungen mit x₁, x₂, x₃.',
+    'Eine Lösung ist ein Zahlentripel, das alle Gleichungen gleichzeitig erfüllt. Alle Lösungen zusammen bilden die Lösungsmenge L.']},
+  {title:'Erweiterte Koeffizientenmatrix',static:[
+    'Man schreibt nur die Zahlen auf: pro Gleichung eine Zeile, pro Unbekannte eine Spalte, die rechte Seite hinter dem Strich. Fehlt eine Unbekannte, steht dort 0.',
+    'Beispiel: Ein System in Normalform (Unbekannte links, Zahl rechts):',
+    eqs([['(I)','x + y − z = 0'],['(II)','2x + 4z = 16'],['(III)','5y + 4z = 17']]),
+    '<b>Schritt 1:</b> Fehlende Unbekannte mit dem Koeffizienten 0 ergänzen. Ein „allein stehendes“ x, y oder z hat den Koeffizienten 1 (oder −1).',
+    gg([[1,1,-1,0],[2,0,4,16],[0,5,4,17]])[0],
+    '<b>Schritt 2:</b> Unbekannte und Rechenzeichen weglassen, nur die Zahlen behalten. Die rechte Seite kommt hinter den Strich:',
+    gg([[1,1,-1,0],[2,0,4,16],[0,5,4,17]])[1],
+    'Jede Spalte gehört zu einer Unbekannten (gleiche Farbe), jede Zeile zu einer Gleichung. Die hinterlegten Nullen sind die ergänzten, fehlenden Unbekannten.']},
+  {title:'Erlaubte Zeilenumformungen',static:[
+    'Diese Umformungen ändern die Lösungsmenge nicht:',
+    '1. Zwei Zeilen vertauschen: (I) ↔ (II)',
+    '2. Eine Zeile mit k ≠ 0 multiplizieren: (II) → k·(II)',
+    '3. Das Vielfache einer anderen Zeile addieren: (II) → (II) − 2·(I)',
+    'Nicht erlaubt: mit 0 multiplizieren, nur eine Seite verändern.']},
+  {title:'Stufenform, Dreiecksform und Hauptdiagonale',static:[
+    '<b>Hauptdiagonale:</b> die Einträge von links oben nach rechts unten (1. Zeile 1. Spalte, 2. Zeile 2. Spalte, …). Im Beispiel sind sie unterstrichen.',
+    hm([['1','2','3','4'],['5','6','7','8'],['9','1','2','3']],{diag:1}).replace(/class="st/g,'class="'),
+    '<b>Stufenform:</b> Jede Zeile beginnt mit mehr Nullen als die Zeile darüber. Unterhalb der ersten von 0 verschiedenen Zahl jeder Zeile (der „Stufe“) stehen nur Nullen. Nullzeilen stehen ganz unten.',
+    hm([['★','∗','∗','∗'],['0','★','∗','∗'],['0','0','★','∗']],{diag:1}),
+    '<span class="leg"><span class="k st">★</span> Stufe, ungleich 0 &nbsp; <span class="k z0">0</span> Nullen unterhalb der Stufen &nbsp; ∗ beliebige Zahl</span>',
+    'Die letzte Zeile enthält nur noch eine Unbekannte. Von unten nach oben einsetzen liefert die Lösung.',
+    '<b>Dreiecksform:</b> Sonderfall der Stufenform bei gleich vielen Gleichungen und Unbekannten. Unterhalb der Hauptdiagonale stehen nur Nullen und auf der Hauptdiagonale keine Null. Beispiel:',
+    hm([['2','1','3','4'],['0','5','1','2'],['0','0','3','6']],{diag:1}),
+    'Das System hat genau eine Lösung. Bei keiner oder unendlich vielen Lösungen gibt es keine Dreiecksform, siehe „Drei Lösungsfälle“.']},
+  {title:'Drei Lösungsfälle',static:[
+    '<span class="leg"><span class="k st">2</span> Stufe &nbsp; <span class="k z0">0</span> Nullen unterhalb der Stufen &nbsp; <span class="k bad">3</span> Widerspruch &nbsp; <span class="k dz">0</span> Null auf der Hauptdiagonale</span>',
+    'Bei „keine“ und „unendlich viele“ Lösungen steht auf der Hauptdiagonale eine 0, weil eine Stufe fehlt. Das ist dann eine Stufenform, aber keine Dreiecksform.',
+    '<b>Genau eine Lösung:</b> In jeder Spalte steht eine Stufe. Beispiel:',
+    hm([['2','4','1','9'],['0','2','1','1'],['0','0','4','3']]),
+    'Von unten nach oben einsetzen:',
+    eqs([['(III)','4z = 3'],['','z = 3/4'],['(II)','2y + 3/4 = 1'],['','y = 1/8'],['(I)','2x + 4/8 + 3/4 = 9'],['','x = 31/8']]),
+    'L = {('+fr(31,8)+'; '+fr(1,8)+'; '+fr(3,4)+')}',
+    '<b>Keine Lösung:</b> Eine Zeile lautet 0 0 0 | c mit c ≠ 0 (Widerspruch). Beispiel:',
+    hm([['1','4','1','14'],['0','−1','0','−5'],['0','0','0','3']],{dz:1}),
+    'Die letzte Zeile bedeutet 0x + 0y + 0z = 3, also 0 = 3. Das ist falsch, egal welche Zahlen man einsetzt.',
+    'L = { }',
+    '<b>Unendlich viele Lösungen:</b> Es gibt eine Nullzeile 0 0 0 | 0 und keinen Widerspruch. Eine Unbekannte bleibt frei wählbar und wird als Parameter verwendet. Meist ist das z. Beispiel:',
+    hm([['1','1','1','14'],['0','1','0','30'],['0','0','0','0']],{dz:1}),
+    'Die letzte Zeile bedeutet 0 = 0 und ist immer wahr. z ist frei wählbar. Lesen Sie von unten nach oben ab:',
+    eqs([['(II)','y = 30'],['(I)','x + 30 + z = 14'],['','x = −16 − z']]),
+    'L = {(−16 − z; 30; z) | z ∈ ℝ}']},
+  {title:'Unter- und überbestimmte Systeme',static:[
+    'Zählen Sie: m Gleichungen, n Unbekannte. Das sagt schon etwas über die Lösbarkeit, entscheidet sie aber nicht allein.',
+    '<b>Unterbestimmt (m &lt; n):</b> weniger Gleichungen als Unbekannte. Es gibt nie genau eine Lösung. Entweder gibt es unendlich viele (mit Parameter) oder keine. Beispiel mit 2 Gleichungen und 3 Unbekannten:',
+    eqs([['(I)','x + 2y + z = 4'],['(II)','y + z = 1']]),
+    mat([['1','2','1','4'],['0','1','1','1']]),
+    'Nach dem Gauß-Verfahren fehlt eine Stufe. z bleibt frei und wird zum Parameter:',
+    eqs([['(II)','y + z = 1'],['','y = 1 − z'],['(I)','x + 2(1 − z) + z = 4'],['','x = 2 + z']]),
+    'L = {(2 + z; 1 − z; z) | z ∈ ℝ}',
+    '<b>Überbestimmt (m &gt; n):</b> mehr Gleichungen als Unbekannte. Meist gibt es keine Lösung, aber nicht immer. Beispiel mit 3 Gleichungen und 2 Unbekannten:',
+    eqs([['(I)','x + y = 5'],['(II)','x − y = 1'],['(III)','2x + y = 8']]),
+    mat([['1','1','5'],['1','−1','1'],['2','1','8']]),
+    '(II) → (II) − (I) und (III) → (III) − 2·(I), dann (III) → 2·(III) − (II):',
+    mat([['1','1','5'],['0','−2','−4'],['0','0','0']]),
+    'Nullzeile ohne Widerspruch: y = 2, x = 3, also L = {(3; 2)}. Die dritte Gleichung war „überflüssig“.',
+    'Ändert man (III) zu 2x + y = 7, entsteht in der letzten Zeile 0 | 0 | −2. Das ist ein Widerspruch, also L = { }.',
+    '<b>Merke:</b> Ob ein überbestimmtes System lösbar ist, zeigt erst die Stufenform. Zählen allein reicht nicht.']},
+  {title:'Probe',static:[
+    'Setzen Sie die Lösung immer in die ursprünglichen Gleichungen ein, nicht in die umgeformten. Nur so finden Sie auch Rechenfehler aus den Umformungen.']}
+  ]}
+};
+
+/* ---------- Gauß-Trainer ---------- */
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const F=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;return[n/g,d/g]};
+const addF=(a,b)=>F(a[0]*b[1]+b[0]*a[1],a[1]*b[1]);
+const mulF=(a,b)=>F(a[0]*b[0],a[1]*b[1]);
+const invF=a=>F(a[1],a[0]);
+const isZ=a=>a[0]===0;
+const sd=i=>['₁','₂','₃'][i];
+const kp=a=>a[1]===1?String(a[0]).replace('-','−'):`${a[0]<0?'−':''}${Math.abs(a[0])}/${a[1]}`;
+const fmt=a=>a[1]===1?String(a[0]).replace('-','−'):`${a[0]<0?'−':''}${fr(Math.abs(a[0]),a[1])}`;
+const toStr=a=>a[1]===1?String(a[0]):`${a[0]}/${a[1]}`;
+const clone=M=>M.map(r=>r.map(x=>[x[0],x[1]]));
+function parseF(s){
+  s=String(s).trim().replace(/[−–]/g,'-').replace(',','.');
+  let m;
+  if((m=s.match(/^(-?\d+)\/(\d+)$/))){const d=+m[2];return d?F(+m[1],d):null}
+  if((m=s.match(/^-?\d+(\.\d{1,4})?$/))){const k=m[1]?m[1].length-1:0;const p=Math.pow(10,k);return F(Math.round(parseFloat(s)*p),p)}
+  return null;
+}
+const PRESETS={
+  par3:{name:'Parabel (Einstieg)',vars:['a','b','c'],M:[[1,1,1,1],[4,2,1,8],[9,-3,1,-7]]},
+  stund:{name:'Stundensätze (Gauß-Verfahren)',vars:['x','y','z'],M:[[1,2,1,240],[2,1,2,300],[1,3,2,330]]},
+  ue1c:{name:'Übung 1 c) Matrix 2',vars:['a','b','c'],M:[[1,1,4,70],[2,3,13,23],[2,4,12,18]]},
+  strom:{name:'Stromkreis (E1)',vars:['I₁','I₂','I₃'],M:[[1,1,-1,0],[2,0,4,16],[0,5,4,17]]},
+  leg:{name:'Legierung (E2)',vars:['a','b','c'],M:[[6,9,7,700],[4,0,2,240],[0,1,1,60]]},
+  sysA:{name:'System A (Lösungsfälle)',vars:['x','y','z'],M:[[1,2,-1,1],[2,1,1,5],[3,3,0,7]]},
+  sysB:{name:'System B (Lösungsfälle)',vars:['x','y','z'],M:[[1,2,-1,1],[2,1,1,5],[3,3,0,6]]},
+  err:{name:'Fehlersuche (E5)',vars:['x','y','z'],M:[[1,1,1,6],[2,-1,1,3],[1,2,-1,2]]},
+  frei:{name:'Eigenes System',vars:['x','y','z'],M:[[1,1,1,3],[1,-1,2,2],[2,1,-1,2]]}
+};
+const TR={key:'par3',M:null,start:null,hist:[],vars:[],msg:'',sol:false,ui:{i1:0,j1:1,i2:0,k2:'1',i3:1,j3:0,k3:'-2'}};
+function loadPreset(key,M){
+  const p=PRESETS[key];TR.key=key;TR.vars=p.vars;
+  TR.M=(M||p.M.map(r=>r.map(x=>F(x)))).map(r=>r.map(x=>[x[0],x[1]]));
+  TR.start=clone(TR.M);TR.hist=[];TR.msg='';TR.sol=false;
+}
+const lead=r=>{for(let j=0;j<3;j++)if(!isZ(r[j]))return j;return 3};
+function analyse(M){
+  const L=M.map(lead);
+  for(let i=0;i<2;i++){if(!(L[i+1]>L[i]||(L[i]===3&&L[i+1]===3)))return{echelon:false}}
+  const contra=M.some((r,i)=>L[i]===3&&!isZ(r[3]));
+  if(contra)return{echelon:true,kind:'none'};
+  const rank=L.filter(x=>x<3).length;
+  return{echelon:true,kind:rank===3?'one':'many'};
+}
+function solveUnique(M){
+  const x=[0,0,0].map(()=>F(0));
+  x[2]=mulF(M[2][3],invF(M[2][2]));
+  let s=addF(M[1][3],mulF(F(-1),mulF(M[1][2],x[2])));
+  x[1]=mulF(s,invF(M[1][1]));
+  s=addF(M[0][3],addF(mulF(F(-1),mulF(M[0][1],x[1])),mulF(F(-1),mulF(M[0][2],x[2]))));
+  x[0]=mulF(s,invF(M[0][0]));
+  return x;
+}
+/* Klammergruppen mit | oder ; (Punkte, Zeilenvektoren, Lösungstripel) nie am Zeilenende trennen */
+const OPRE=/\(I{1,3}\) → \(I{1,3}\) [−+] (?:\d+(?:,\d+)?·)?\(I{1,3}\)/g;
+function nbOps(html){return html.split(/(<[^>]*>)/).map((t,i)=>i%2?t:t.replace(OPRE,'<span class="nb">$&</span>')).join('')}
+function keepTogether(html){
+  const toks=html.split(/(<[^>]*>)/);
+  const stack=[],groups=[];
+  for(let ti=0;ti<toks.length;ti+=2){
+    const t=toks[ti];
+    for(let ci=0;ci<t.length;ci++){
+      const ch=t[ci];
+      if(ch==='(')stack.push([ti,ci]);
+      else if(ch===')'&&stack.length){const o=stack.pop();groups.push([o[0],o[1],ti,ci])}
+    }
+  }
+  const cmp=(a,b,c,d)=>a!==c?a-c:b-d;
+  const ok=[];
+  groups.sort((g,h)=>cmp(g[0],g[1],h[0],h[1])).forEach(g=>{
+    let txt='';
+    for(let k=g[0];k<=g[2];k+=2){const seg=toks[k];txt+=seg.slice(k===g[0]?g[1]:0,k===g[2]?g[3]+1:seg.length)}
+    const plain=txt.replace(/&\w+;/g,'');
+    if(!/[|;]/.test(plain)||plain.length>46)return;
+    let st=g[1];while(st>0&&!/\s/.test(toks[g[0]][st-1]))st--;
+    let en=g[3]+1;const ct=toks[g[2]];while(en<ct.length&&!/[\s(]/.test(ct[en]))en++;
+    const last=ok[ok.length-1];
+    if(last&&cmp(g[0],g[1],last.et,last.en)<0)return; /* liegt in einer schon markierten Gruppe */
+    ok.push({st:st,sti:g[0],en:en,et:g[2]});
+  });
+  if(!ok.length)return nbOps(html);
+  const ins=[];
+  ok.forEach(o=>{ins.push([o.sti,o.st,'<span class="nb">']);ins.push([o.et,o.en,'</span>'])});
+  ins.sort((a,b)=>cmp(b[0],b[1],a[0],a[1]));
+  ins.forEach(([ti,pos,str])=>{toks[ti]=toks[ti].slice(0,pos)+str+toks[ti].slice(pos)});
+  return nbOps(toks.join(''));
+}
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=keepTogether(html);return e};
+const MSG_K='Bitte eine ganze Zahl, einen Bruch (z. B. −1/2) oder eine Dezimalzahl eingeben.';
+
+function trainerView(){
+  const root=el('div');
+  root.appendChild(el('p','intro','Rechnen Sie selbst: Sie wählen die Umformung, der Trainer führt die Rechnung mit Brüchen aus und zeigt die neue Matrix. Er sagt Ihnen, wann die Stufenform erreicht ist und welcher Lösungsfall vorliegt.'));
+  const card=el('section','card');
+  card.appendChild(el('h2',null,'Gauß-Trainer'));
+  const r0=el('div','tr-row');
+  r0.appendChild(el('span','lab','System'));
+  const sel=document.createElement('select');sel.id='tr-preset';sel.setAttribute('aria-label','System wählen');
+  Object.keys(PRESETS).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=PRESETS[k].name;sel.appendChild(o)});
+  sel.value=TR.key;
+  r0.appendChild(sel);card.appendChild(r0);
+  const view=el('div');view.id='tr-view';card.appendChild(view);
+
+  const mk=(id,n)=>{const s=document.createElement('select');s.id=id;[0,1,2].forEach(i=>{const o=document.createElement('option');o.value=i;o.textContent=rn(i);s.appendChild(o)});s.value=TR.ui[n];s.onchange=()=>{TR.ui[n]=+s.value};return s};
+  const mkk=(id,n)=>{const t=document.createElement('input');t.type='text';t.id=id;t.value=TR.ui[n];t.setAttribute('aria-label','Faktor k');t.oninput=()=>{TR.ui[n]=t.value};return t};
+  const ops=el('div');
+  // Tauschen
+  let r=el('div','tr-row');r.appendChild(el('span','lab','Tauschen'));
+  r.appendChild(mk('tr-i1','i1'));r.appendChild(el('span',null,'↔'));r.appendChild(mk('tr-j1','j1'));
+  let b=el('button','btn ghost','Ausführen');b.onclick=()=>doSwap();r.appendChild(b);ops.appendChild(r);
+  // Multiplizieren
+  r=el('div','tr-row');r.appendChild(el('span','lab','Multiplizieren'));
+  r.appendChild(mk('tr-i2','i2'));r.appendChild(el('span',null,'→ k ·'));r.appendChild(mk('tr-i2b','i2'));r.appendChild(el('span',null,'mit k ='));r.appendChild(mkk('tr-k2','k2'));
+  b=el('button','btn ghost','Ausführen');b.onclick=()=>doScale();r.appendChild(b);ops.appendChild(r);
+  // Addieren
+  r=el('div','tr-row');r.appendChild(el('span','lab','Vielfaches addieren'));
+  r.appendChild(mk('tr-i3','i3'));r.appendChild(el('span',null,'→'));r.appendChild(mk('tr-i3b','i3'));r.appendChild(el('span',null,'+ k ·'));r.appendChild(mk('tr-j3','j3'));r.appendChild(el('span',null,'mit k ='));r.appendChild(mkk('tr-k3','k3'));
+  b=el('button','btn','Ausführen');b.onclick=()=>doAdd();r.appendChild(b);ops.appendChild(r);
+  card.appendChild(ops);
+  // keep paired selects in sync
+  const pair=(a,bb)=>{const A=ops.querySelector('#'+a),B=ops.querySelector('#'+bb);A.addEventListener('change',()=>{B.value=A.value});B.addEventListener('change',()=>{A.value=B.value;TR.ui[A.id==='tr-i2'?'i2':'i3']=+B.value})};
+  pair('tr-i2','tr-i2b');pair('tr-i3','tr-i3b');
+
+  // Eigenes System
+  const det=document.createElement('details');
+  det.appendChild(el('summary',null,'Eigenes System eingeben'));
+  const ed=el('div','edit');
+  for(let i=0;i<3;i++)for(let j=0;j<4;j++){const t=document.createElement('input');t.type='text';t.id=`tr-c${i}${j}`;t.setAttribute('aria-label',`Zeile ${i+1}, Spalte ${j+1}`);t.value=toStr(F(PRESETS.frei.M[i][j]));ed.appendChild(t)}
+  det.appendChild(ed);
+  const okb=el('button','btn ghost','Übernehmen');
+  okb.onclick=()=>{
+    const M=[];
+    for(let i=0;i<3;i++){M.push([]);for(let j=0;j<4;j++){const v=parseF(det.querySelector(`#tr-c${i}${j}`).value);if(!v){TR.msg=MSG_K;update();return}M[i].push(v)}}
+    sel.value='frei';loadPreset('frei',M);update();
+  };
+  det.appendChild(okb);
+  det.appendChild(el('p','hint','Spalten: x, y, z und rechte Seite. Brüche wie 1/2 sind erlaubt.'));
+  card.appendChild(det);
+  root.appendChild(card);
+
+  sel.onchange=()=>{loadPreset(sel.value);update()};
+
+  function push(desc,newM){TR.hist.push({M:clone(TR.M),desc});TR.M=newM;TR.msg='';TR.sol=false;update()}
+  function doSwap(){
+    const i=TR.ui.i1,j=TR.ui.j1;
+    if(i===j){TR.msg='Wählen Sie zwei verschiedene Zeilen.';update();return}
+    const M=clone(TR.M);[M[i],M[j]]=[M[j],M[i]];push(`${rn(i)} ↔ ${rn(j)}`,M);
+  }
+  function doScale(){
+    const i=TR.ui.i2,k=parseF(TR.ui.k2);
+    if(!k){TR.msg=MSG_K;update();return}
+    if(isZ(k)){TR.msg='Mit 0 multiplizieren ist nicht erlaubt: Die Zeile ginge verloren.';update();return}
+    const M=clone(TR.M);M[i]=M[i].map(x=>mulF(x,k));
+    push(`${rn(i)} → (${kp(k)})·${rn(i)}`,M);
+  }
+  function doAdd(){
+    const i=TR.ui.i3,j=TR.ui.j3,k=parseF(TR.ui.k3);
+    if(!k){TR.msg=MSG_K;update();return}
+    if(i===j){TR.msg='Zeile und Hilfszeile müssen verschieden sein.';update();return}
+    if(isZ(k)){TR.msg='Der Faktor 0 ändert nichts.';update();return}
+    const M=clone(TR.M);M[i]=M[i].map((x,c)=>addF(x,mulF(k,M[j][c])));
+    const neg=k[0]<0,ak=F(Math.abs(k[0]),k[1]);
+    push(`${rn(i)} → ${rn(i)} ${neg?'−':'+'} ${kp(ak)}·${rn(j)}`,M);
+  }
+  function update(){
+    view.innerHTML='';
+    let h='<div class="mxw"><table class="mx"><tr><td class="zl"></td>'+TR.vars.map(v=>`<td class="vn">${v}</td>`).join('')+'<td class="vn rhsh">rechts</td></tr>';
+    TR.M.forEach((row,i)=>{h+=`<tr><td class="zl">${rn(i)}</td>`+row.map((c,j)=>`<td class="${j===0?'fd ':''}${j===3?'rhs':''}">${fmt(c)}</td>`).join('')+'</tr>'});
+    h+='</table></div>';
+    view.appendChild(el('div',null,h));
+    const a=analyse(TR.M);
+    let pill,txt;
+    if(!a.echelon){pill=el('span','pill','Noch keine Stufenform');txt='Erzeugen Sie Nullen unterhalb der Stufen, Spalte für Spalte von links.'}
+    else if(a.kind==='none'){pill=el('span','pill warn','Keine Lösung');txt='Stufenform erreicht. Eine Zeile lautet 0 = c mit c ≠ 0. Das ist ein Widerspruch.'}
+    else if(a.kind==='one'){pill=el('span','pill ok','Genau eine Lösung');txt='Stufenform erreicht. In jeder Spalte steht eine Stufe. Lesen Sie von unten nach oben ab.'}
+    else{pill=el('span','pill ok','Unendlich viele Lösungen');txt='Stufenform erreicht. Eine Zeile ist 0 = 0 geworden. Die Unbekannte ohne Stufe ist frei wählbar, meist z. Sie dient als Parameter.'}
+    const st=el('div','tr-row');st.setAttribute('aria-live','polite');st.appendChild(pill);st.appendChild(el('span',null,txt));view.appendChild(st);
+    if(TR.msg){const m=el('div','tr-row');m.appendChild(el('span','pill warn',TR.msg));view.appendChild(m)}
+    if(a.kind==='one'){
+      const bx=el('div','btns');
+      const sb=el('button','btn sol',TR.sol?'Lösung ausblenden':'Lösung zur Kontrolle');
+      sb.onclick=()=>{TR.sol=!TR.sol;update()};bx.appendChild(sb);view.appendChild(bx);
+      if(TR.sol){const x=solveUnique(TR.M);const s=el('div','step solution');s.appendChild(el('div','label','Lösung'));
+        s.appendChild(el('div','ln',TR.vars.map((v,i)=>`${v} = ${fmt(x[i])}`).join(',&nbsp;&nbsp; ')));view.appendChild(s)}
+    }
+    const bx=el('div','btns');
+    const ub=el('button','btn ghost','Schritt zurück');ub.disabled=!TR.hist.length;
+    ub.onclick=()=>{const h=TR.hist.pop();TR.M=h.M;TR.msg='';TR.sol=false;update()};
+    const rb=el('button','btn ghost','Neu beginnen');rb.disabled=!TR.hist.length;
+    rb.onclick=()=>{TR.M=clone(TR.start);TR.hist=[];TR.msg='';TR.sol=false;update()};
+    bx.appendChild(ub);bx.appendChild(rb);view.appendChild(bx);
+    if(TR.hist.length){const ol=el('ol','hist');TR.hist.forEach(h=>ol.appendChild(el('li',null,h.desc)));view.appendChild(ol)}
+  }
+  update();
+  return root;
+}
+
+/* ---------- Seite ---------- */
+const TABS=[['start','Start'],['einstieg','Einstieg'],['grundlagen','Grundlagen'],['gauss','Gauß-Verfahren'],['uebung','Übung 1'],['faelle','Lösungsfälle'],['uebung2','Übung 2'],['experte','Expertenaufgaben'],['trainer','Gauß-Trainer']];
+const state={tab:'start',open:{}};
+const app=document.getElementById('app');
+const tabsEl=document.getElementById('tabs');
+loadPreset('par3');
+
+function heroSvg(){
+  const xs=[20,46,72,104],ys=[44,72,100];
+  const mat=(ox,vals,zero)=>{
+    let g=`<path class="m-b" d="M${ox+1} 24h-6v92h6M${ox+127} 24h6v92h-6"/>`;
+    g+=`<path class="m-d" d="M${ox+88} 26v88"/>`;
+    zero.forEach(([r,c])=>{g+=`<rect class="m-w" x="${ox+xs[c]-12}" y="${ys[r]-18}" width="24" height="24" rx="4"/>`});
+    vals.forEach((row,r)=>row.forEach((v,c)=>{g+=`<text class="${v==='0'?'m-z':(v==='★'?'m-s':'m-c')}" x="${ox+xs[c]}" y="${ys[r]}">${v}</text>`}));
+    return g;
+  };
+  const L=[['★','∗','∗','∗'],['∗','★','∗','∗'],['∗','∗','★','∗']];
+  const R=[['★','∗','∗','∗'],['0','★','∗','∗'],['0','0','★','∗']];
+  return `<svg viewBox="0 0 330 150" role="img" aria-label="Eine Matrix wird durch Zeilenumformungen in Stufenform gebracht">
+    ${mat(8,L,[])}
+    <path class="m-a" d="M146 70h34M172 63l8 7-8 7"/>
+    <text class="m-l" x="163" y="58">Gauß</text>
+    ${mat(190,R,[[1,0],[2,0],[2,1]])}
+    <text class="m-l" x="165" y="142" style="fill:var(--mute);font-weight:500">Nullen unterhalb der Stufen ★</text>
+  </svg>`;
+}
+const START=[
+ ['einstieg','Einstieg','Eine Parabel durch drei Punkte führt auf drei Gleichungen mit drei Unbekannten. Wie löst man das systematisch?',['Problem erst selbst angehen','Unbekannte nacheinander eliminieren','Welche Umformungen sind erlaubt?']],
+ ['grundlagen','Grundlagen','Zum Nachschlagen: Matrixschreibweise, erlaubte Umformungen, Stufenform und die drei Lösungsfälle.',['Normalform ↔ erweiterte Koeffizientenmatrix','Tauschen · mit k ≠ 0 multiplizieren · Vielfaches addieren','genau eine · keine · unendlich viele Lösungen']],
+ ['gauss','Gauß-Verfahren','Das Verfahren Schritt für Schritt an der Stundensatz-Aufgabe: Nullen erzeugen und rückwärts einsetzen.',['Spalte für Spalte Nullen erzeugen','Stufenform','Von unten nach oben einsetzen, dann Probe']],
+ ['uebung','Übung 1','Aufgabe 2 b) bis d) von Arbeitsblatt 011: Parabel, Matrizen und eine Textaufgabe.',['Gleichungssystem aufstellen','Mit dem Gauß-Verfahren lösen','Ergebnis im Zusammenhang deuten']],
+ ['faelle','Lösungsfälle','Nicht jedes System hat genau eine Lösung. Die letzte Zeile der Stufenform verrät, was vorliegt.',['0 = 0: unendlich viele (Parameter z)','0 = Zahl ≠ 0: keine Lösung','sonst: genau eine Lösung']],
+ ['uebung2','Übung 2','Aufgaben aus dem Buch: Stufenform lesen, unter- und überbestimmte Systeme und Parameter a.',['Lösungsfall bestimmen','Zahl der Gleichungen und Unbekannten vergleichen','Fallunterscheidung bei Parametern']],
+ ['experte','Expertenaufgaben','Anspruchsvollere Anwendungen und Denkaufgaben für alle, die schneller fertig sind.',['Ströme im Netzwerk, Legierung','System mit Parameter k','Fehlersuche in einer Schülerlösung']],
+ ['trainer','Gauß-Trainer','Eigene Matrix eingeben oder Beispiel wählen und die Zeilenumformungen selbst ausführen.',['Jeder Schritt wird festgehalten','Der Trainer erkennt den Lösungsfall','Zum Ausprobieren, auch für eigene Aufgaben']]
+];
+function startView(){
+  const w=document.createElement('div');
+  const hero=el('section','hero');
+  const tx=el('div',null,'');
+  tx.appendChild(el('span','tag','Lernfeld 4 · FOS 11 Technik'));
+  tx.appendChild(el('h2',null,'Lineare Gleichungssysteme mit dem Gauß-Verfahren lösen'));
+  tx.appendChild(el('p',null,'Von drei Gleichungen mit drei Unbekannten zur Lösung. Tipps und Lösungen öffnen Sie nur, wenn Sie sie brauchen.'));
+  const bx=el('div','btns');
+  const b1=el('button','btn','Einstieg starten');b1.onclick=()=>setTab('einstieg');bx.appendChild(b1);
+  const b2=el('button','btn ghost','Direkt zum Verfahren');b2.onclick=()=>setTab('gauss');bx.appendChild(b2);
+  tx.appendChild(bx);hero.appendChild(tx);
+  const fig=document.createElement('div');fig.innerHTML=heroSvg();hero.appendChild(fig);
+  w.appendChild(hero);
+  w.appendChild(el('h3','sec','Themen'));
+  w.appendChild(el('p','sec-sub','Tippen Sie auf eine Karte, um das Wichtigste zu sehen. „Öffnen“ führt zum Reiter.'));
+  const grid=el('div','tgrid');
+  const flipped=state.flip||(state.flip={});
+  START.forEach(([k,t,d,pts],i)=>{
+    const c=el('div','tc'+(flipped[k]?' back':''));
+    c.appendChild(el('div','no',String(i+1)));
+    c.appendChild(el('h4',null,t));
+    if(flipped[k]){const u=document.createElement('ul');pts.forEach(x=>u.appendChild(el('li',null,x)));c.appendChild(u)}
+    else c.appendChild(el('p',null,d));
+    const row=el('div','row');
+    const f=document.createElement('button');f.type='button';f.className='lk';f.textContent=flipped[k]?'↻ zurück':'↻ umdrehen';
+    f.onclick=e=>{e.stopPropagation();flipped[k]=!flipped[k];render()};
+    const o=document.createElement('button');o.type='button';o.className='lk';o.textContent='Öffnen →';
+    o.onclick=e=>{e.stopPropagation();setTab(k)};
+    row.appendChild(f);row.appendChild(o);c.appendChild(row);
+    c.onclick=()=>{flipped[k]=!flipped[k];render()};
+    grid.appendChild(c);
+  });
+  w.appendChild(grid);
+  const how=el('section','how');
+  how.appendChild(el('h3',null,'So üben Sie'));
+  how.appendChild(el('div',null,'<ul><li>Rechnen Sie zuerst auf Papier und tragen Sie dann Ihr Ergebnis ein. Mit „Überprüfen“ sehen Sie, ob es stimmt.</li><li>„Tipp“ öffnet Hinweise nacheinander, „Lösung zur Kontrolle“ zeigt den Rechenweg. Beides ist freiwillig.</li><li>Zahlen: Brüche wie 3/2, Dezimalzahlen mit Komma oder Punkt. Einheiten dürfen dahinter stehen. Potenzen: x² oder x^2.</li><li>Lösungsmengen: {(…; …; …)} mit Semikolon. Geschweifte und runde Klammern dürfen fehlen. Leere Menge: { } oder ∅.</li><li>Parameter: z in den Einträgen mitschreiben, zum Beispiel 2 + 3z. Brüche und Vielfache sind erlaubt.</li><li>Werte eines Parameters: „a = 3“ oder „a ≠ 3 und a ≠ 5“. Gibt es keinen Wert: „nie“.</li></ul>'));
+  w.appendChild(how);
+  return w;
+}
+function render(){
+  app.innerHTML='';
+  if(state.tab==='start'){app.appendChild(startView());return}
+  if(state.tab==='trainer'){app.appendChild(trainerView());return}
+  const d=DATA[state.tab];
+  app.appendChild(el('div','intro',d.intro));
+  d.cards.forEach((c,i)=>{
+    const idx=i;
+    const key=state.tab+i;
+    const s=state.open[key]||(state.open[key]={tips:0,sol:false,inp:{},res:{}});
+    const card=el('section','card'+(state.tab==='grundlagen'?' grund':''));
+    if(c.static){
+      const h=el('h2','acc');
+      const b=document.createElement('button');b.type='button';b.className='acc-b';
+      b.setAttribute('aria-expanded',s.exp?'true':'false');
+      b.appendChild(el('span',null,c.title));b.appendChild(el('span','chev','▾'));
+      b.onclick=()=>{s.exp=!s.exp;render();const nb=document.querySelectorAll('.acc-b')[idx];if(nb)nb.focus({preventScroll:true})};
+      h.appendChild(b);card.appendChild(h);
+      if(s.exp)c.static.forEach(t=>card.appendChild(el('div','ln',t)));
+      else card.classList.add('closed');
+      app.appendChild(card);return}
+    card.appendChild(el('h2',null,c.title));
+    if(c.task)card.appendChild(el('div','task',c.task));
+    if(c.inputs){
+      const box=el('div','inbox');box.appendChild(el('div','lab','Ihre Lösung'));
+      const ctls=[],stEls=[];
+      const MSG={ok:'✓ richtig',bad:'✗ noch nicht richtig',empty:'bitte ausfüllen'};
+      const sum=el('span','chksum');sum.setAttribute('aria-live','polite');
+      const paint=k=>{
+        const r=s.res[k],sp=stEls[k],ct=ctls[k];
+        sp.className='chk'+(r?' '+r.st:'');
+        sp.textContent=r?(r.st==='fmt'?'? '+(r.msg||'nicht lesbar'):MSG[r.st]):'';
+        ct.classList.toggle('is-ok',!!r&&r.st==='ok');
+        ct.classList.toggle('is-bad',!!r&&r.st==='bad');
+      };
+      const paintSum=()=>{
+        const v=c.inputs.map((f,k)=>s.res[k]);
+        if(v.some(x=>!x)){sum.textContent='';return}
+        const ok=v.filter(x=>x.st==='ok').length;
+        sum.textContent=ok===v.length?'Alles richtig ✓':ok+' von '+v.length+' richtig';
+        sum.className='chksum '+(ok===v.length?'ok':'part');
+      };
+      c.inputs.forEach((f,k)=>{
+        const id='in-'+key+'-'+k;
+        const row=el('div','inrow');
+        const lab=document.createElement('label');lab.htmlFor=id;lab.textContent=f.l;row.appendChild(lab);
+        let ctl;
+        if(f.sel){
+          ctl=document.createElement('select');
+          [['','bitte wählen']].concat(f.sel.map(o=>[o,o])).forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;ctl.appendChild(o)});
+        }else{
+          ctl=document.createElement('input');ctl.type='text';ctl.className='fin'+(f.wide?' wide':'');
+          ctl.placeholder=(f.ans&&['tuple','param','solves','none'].includes(f.ans.type))?'{(x; y; z)}':'';ctl.autocomplete='off';ctl.spellcheck=false;ctl.setAttribute('autocapitalize','off');
+        }
+        ctl.id=id;ctl.value=s.inp[k]||'';
+        const sp=el('span','chk');
+        ctls[k]=ctl;stEls[k]=sp;
+        ctl.oninput=ctl.onchange=()=>{s.inp[k]=ctl.value;if(s.res[k]){delete s.res[k];paint(k);paintSum()}};
+        row.appendChild(ctl);row.appendChild(sp);box.appendChild(row);
+        paint(k);
+      });
+      const bx2=el('div','btns');
+      const cb=el('button','btn','Überprüfen');
+      cb.onclick=()=>{c.inputs.forEach((f,k)=>{s.res[k]=checkField(f,s.inp[k]);paint(k)});paintSum()};
+      bx2.appendChild(cb);bx2.appendChild(sum);box.appendChild(bx2);
+      paintSum();
+      card.appendChild(box);
+    }
+    c.tips.slice(0,s.tips).forEach((t,k)=>{
+      const st=el('div','step');
+      st.appendChild(el('div','label',c.tips.length>1?`Tipp ${k+1} von ${c.tips.length}`:'Tipp'));
+      st.appendChild(el('div','ln',t));card.appendChild(st);
+    });
+    if(s.sol){
+      const st=el('div','step solution');st.appendChild(el('div','label','Lösung'));
+      const mine=c.inputs?c.inputs.map((f,k)=>[f.l,(s.inp[k]||'').trim()]).filter(x=>x[1]):[];
+      if(mine.length){const d=el('div','ln mine');d.textContent='Ihre Eingabe: '+mine.map(x=>x[0]+' '+x[1]).join('  ·  ');st.appendChild(d)}
+      c.solution.forEach(t=>st.appendChild(el('div','ln',t)));card.appendChild(st);
+    }
+    const bx=el('div','btns');
+    if(s.tips<c.tips.length){
+      const b=el('button','btn',s.tips===0?(c.tips.length>1?'Tipp 1 anzeigen':'Tipp anzeigen'):`Tipp ${s.tips+1} anzeigen`);
+      b.onclick=()=>{s.tips++;render()};bx.appendChild(b);
+    }
+    if(c.solution&&!s.sol){
+      const b=el('button','btn sol','Lösung zur Kontrolle');
+      b.onclick=()=>{s.sol=true;render()};bx.appendChild(b);
+    }
+    if(bx.children.length)card.appendChild(bx);
+    if(s.tips===c.tips.length&&!c.solution)card.appendChild(el('p','hint','Alle Tipps geöffnet. Kommen Sie trotzdem nicht weiter? Fragen Sie gern nach.'));
+    app.appendChild(card);
+  });
+}
+function setTab(t,fromHash){
+  if(!TABS.some(x=>x[0]===t))t='start';
+  state.tab=t;
+  tabsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  render();
+  if(!fromHash){window.scrollTo(0,0);try{location.hash=t}catch(e){}}
+}
+TABS.forEach(([k,l])=>{
+  const b=el('button',null,l);b.setAttribute('role','tab');b.dataset.tab=k;b.setAttribute('aria-selected',k===state.tab);
+  b.onclick=()=>setTab(k);tabsEl.appendChild(b);
+});
+window.addEventListener('hashchange',()=>setTab(location.hash.replace('#',''),true));
+setTab(location.hash.replace('#','')||'start',true);
+</script>
+
+</body></html>
